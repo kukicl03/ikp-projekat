@@ -68,3 +68,16 @@ datagrami se odbacuju bez ACK-a.
 Ceo datagram staje u jedan postojeći blok od 1400 B. Kodek koristi
 bafer pozivaoca, bez alokacije. Dekodirani pogled na podatke važi dok
 je datagram dostupan.
+
+## Red između niti
+
+Pošiljalac i primalac koriste po jedan `MessageQueue` iz biblioteke
+`structures`. Red ima osam mesta u kružnom nizu. Uspešan `push`
+prenosi vlasništvo nad baferom na red, a `pop` ga predaje drugoj niti.
+Poruka zadržava kompletan bafer, koji se alocira jednom po poruci.
+
+Kritična sekcija štiti niz i indekse, dva semafora broje poruke i
+slobodna mesta, a događaj za gašenje budi niti na oba kraja reda.
+`close` odbija nove upise i ostavlja zatečene poruke dostupnim za
+čitanje. Kod koji upravlja nitima zatvara red, čeka završetak niti, pa
+uništava red. Preostale bafere tada oslobađa sam red.

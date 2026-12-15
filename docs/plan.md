@@ -39,10 +39,10 @@ izlaza za poruku ili fajl i trajanje evidencije završenih prenosa.
 | Pošiljalac | Čita poruku ili fajl i stavlja zahtev u kružni red za slanje. | Preuzima zahtev, deli ga na segmente, šalje ih i prati ACK i rokove. |
 | Primalac | Iz kružnog reda završenih poruka preuzima celu poruku i prikazuje je ili čuva kao fajl. | Prima datagrame, proverava format i CRC, potvrđuje segmente i sastavlja poruku. |
 
-Svaki red štiti kritična sekcija. Jedan semafor broji dostupne stavke,
-drugi slobodna mesta. Za pun red ili iscrpljen pool definisati ograničeno
-čekanje ili odbijanje zahteva. Odrediti maksimalnu veličinu poruke
-tako da planirani test sa fajlom od 10 MB može da se izvrši.
+Zajednički [red između niti](decisions.md#red-između-niti) je
+implementiran. Sledeće je povezivanje reda sa glavnom i protokolskom
+niti obe aplikacije. Pri povezivanju treba odabrati rok čekanja na
+pun red i način reagovanja na iscrpljen pool.
 
 **Provera** za svaki red pokriva prazan i pun red, prelazak preko kraja
 niza, redosled poruka i buđenje niti pri gašenju.
