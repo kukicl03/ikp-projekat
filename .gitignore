@@ -1,3 +1,21 @@
+# Local builds and settings
+/build/
+/out/
+.vs/
+Debug/
+Release/
+x64/
+*.sdf
+*.VC.db
+*.VC.opendb
+*.user
+*.suo
+CMakeUserPresets.json
+.DS_Store
+.idea/
+.vscode/
+.env
+
 # Prerequisites
 *.d
 
