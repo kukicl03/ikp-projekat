@@ -1,6 +1,7 @@
 #include "Config.h"
 #include "BufferPool.h"
 #include "Check.h"
+#include "Packet.h"
 
 int main()
 {
@@ -9,9 +10,9 @@ int main()
 
     config.segmentBytes = 0;
     CHECK(!config.valid());
-    config.segmentBytes = ikp::BufferPool::blockBytes + 1;
+    config.segmentBytes = ikp::maxSegmentBytes + 1;
     CHECK(!config.valid());
-    config.segmentBytes = ikp::BufferPool::blockBytes;
+    config.segmentBytes = ikp::maxSegmentBytes;
     config.windowSize = ikp::BufferPool::capacity;
     CHECK(config.valid());
     ++config.windowSize;

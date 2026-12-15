@@ -2,7 +2,8 @@
 
 Tim 25 · Industrijski komunikacioni protokoli · 2026/27.
 
-**Početna konfiguracija (faza 0).** Pošiljalac i primalac proveravaju
+**Format paketa (faza 1).** Biblioteka ima zajednički format DATA i ACK
+datagrama sa CRC proverom. Pošiljalac i primalac još proveravaju
 podešavanja, otvaraju zasebne neblokirajuće UDP sokete na `127.0.0.1` i
 zatvaraju ih pri izlasku. Oba programa se odmah završavaju. Razmenu jednog
 datagrama proverava test `udp_loopback`. Pouzdan prenos poruka i fajlova
@@ -22,7 +23,7 @@ ctest --preset windows
 
 Prva komanda prema [podešavanjima](CMakePresets.json) generiše Visual Studio rešenje
 `build\windows\IKP25.sln`. U njemu koristi konfiguraciju **Debug | x64**.
-Druga komanda gradi biblioteke i programe. Treća pokreće pet provera.
+Druga komanda gradi biblioteke i programe. Treća pokreće šest provera.
 Za ručnu proveru pokretanja možeš izvršiti programe bilo kojim redom.
 
 ```powershell
@@ -36,12 +37,13 @@ Za ručnu proveru pokretanja možeš izvršiti programe bilo kojim redom.
 | --- | --- |
 | `buffer_pool` | Blokovi su nezavisni. Pun pool odbija zahtev, oslobođeni blok može ponovo da se koristi, a dvostruko vraćanje se odbija. |
 | `protocol_config` | Veličina segmenta i prozora odgovara kapacitetu pool-a, a rokovi i broj pokušaja su ispravni. |
+| `packet_format` | DATA i ACK se zapisuju i čitaju u mrežnom formatu. Proveravaju se CRC, dužina, kraći poslednji segment i poklapanje ACK-a. |
 | `sender_startup` | Pošiljalac može da otvori neblokirajući WinSock2 soket i završi rad. |
 | `receiver_startup` | Primalac može da otvori soket, pozove `select` i završi rad. |
 | `udp_loopback` | Dva lokalna soketa razmene binarni datagram. Test proverava i istek roka i čitanje sa praznog neblokirajućeg soketa. |
 
 Na macOS-u i Linuxu uz CMake, Make i C++17 kompajler mogu da se pokrenu
-prve dve provere. Za aplikacije i tri WinSock2 provere potreban je Windows.
+prve tri provere. Za aplikacije i tri WinSock2 provere potreban je Windows.
 
 ```sh
 cmake --preset portable
@@ -57,7 +59,7 @@ Windowsu i macOS-u za pull requestove i izmene na grani `main`.
 | Putanja | Namena |
 | --- | --- |
 | [sender/](sender/) i [receiver/](receiver/) | Odvojene konzolne aplikacije pošiljaoca i primaoca |
-| [protocol/](protocol/) | Biblioteka `reliable_udp` sa zajedničkim podešavanjima i njihovom proverom |
+| [protocol/](protocol/) | Biblioteka `reliable_udp` sa podešavanjima i zajedničkim formatom DATA i ACK datagrama |
 | [structures/](structures/) | Biblioteka `structures` sa unapred rezervisanim blokovima i listom slobodnih mesta |
 | [network/](network/) | Biblioteka `network` za WinSock2, neblokirajući UDP i vremenski ograničen `select` |
 | [tests/](tests/) | Testovi biblioteka i lokalne mrežne razmene |

@@ -17,7 +17,9 @@ target_include_directories(structures PUBLIC structures)
 
 add_library(reliable_udp STATIC
     protocol/Config.h
-    protocol/Config.cpp)
+    protocol/Config.cpp
+    protocol/Packet.h
+    protocol/Packet.cpp)
 target_include_directories(reliable_udp PUBLIC protocol)
 target_link_libraries(reliable_udp PUBLIC structures)
 
@@ -29,6 +31,10 @@ add_test(NAME buffer_pool COMMAND pool_tests)
 add_executable(config_tests tests/ConfigTests.cpp)
 target_link_libraries(config_tests PRIVATE reliable_udp)
 add_test(NAME protocol_config COMMAND config_tests)
+
+add_executable(packet_tests tests/PacketTests.cpp)
+target_link_libraries(packet_tests PRIVATE reliable_udp)
+add_test(NAME packet_format COMMAND packet_tests)
 
 if(WIN32)
     add_library(network STATIC

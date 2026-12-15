@@ -13,14 +13,24 @@ Komande za izgradnju i testove su u [README-u](../README.md).
 
 ## 1. Format segmenta i potvrde
 
-Dogovoriti binarni zapis paketa sa tipom, identifikatorom prenosa,
-rednim brojem segmenta, dužinom podataka, podacima za sastavljanje
-poruke i CRC-om. ACK identifikuje konkretan prenos i segment.
-Obe strane treba da koriste isti kod za zapis i čitanje polja.
+[Zajednički format DATA i ACK paketa](decisions.md#format-datagrama-v1)
+implementiran je u biblioteci `reliable_udp`. Obe strane koriste
+`Packet.h` za serijalizaciju i proveru paketa. CTest `packet_format`
+proverava kraći poslednji segment, skraćen datagram, netačnu dužinu,
+izmenjene bajtove i ACK za pogrešan prenos.
 
-**Provera** pokriva poslednji kraći segment, skraćen datagram, netačnu
-dužinu, izmenjen bajt i ACK za pogrešan prenos. Neispravan segment se
-odbacuje bez potvrde.
+## Podela rada posle formata paketa
+
+| Ko | Zaduženje | Kriterijum za spajanje |
+| --- | --- | --- |
+| Luka | Zajednički kružni red sa kritičnom sekcijom i semaforima, ulaz poruke ili fajla i predajna nit | Testovi punog i praznog reda i buđenja pri gašenju. Predajni prozor uzima blokove iz pool-a, šalje više segmenata, prihvata ACK za konkretan segment i prekida po isteku roka ili broja pokušaja. |
+| Matija | Prijemna nit, prijemni prozor, sastavljanje poruke, deduplikacija i izlaz poruke ili fajla | Testovi segmenata van redosleda i ponovljenog završnog segmenta. Ispravan segment se potvrđuje kad je prihvaćen, a kompletna poruka se isporučuje jednom. |
+| Obojica | Povezivanje aplikacija, gašenje, merenja i predaja | Lokalni prenos, Clumsy, oko 10.000 zahteva, dva dogovorena stres testa i provera curenja resursa. |
+
+Luka prvo izdvaja interfejs reda za oba smera. Matija u međuvremenu može
+da radi na prijemnom prozoru uz `Packet.h` i postojeći pool. Pre spajanja
+aplikacija zajedno dogovoriti kapacitet redova, portove, način odabira
+izlaza za poruku ili fajl i trajanje evidencije završenih prenosa.
 
 ## 2. Redovi i niti
 
