@@ -29,3 +29,27 @@ add_test(NAME buffer_pool COMMAND pool_tests)
 add_executable(config_tests tests/ConfigTests.cpp)
 target_link_libraries(config_tests PRIVATE reliable_udp)
 add_test(NAME protocol_config COMMAND config_tests)
+
+if(WIN32)
+    add_library(network STATIC
+        network/UdpSocket.h
+        network/UdpSocket.cpp)
+    target_include_directories(network PUBLIC network)
+    target_compile_definitions(network PUBLIC WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(network PUBLIC ws2_32)
+    target_link_libraries(reliable_udp PUBLIC network)
+
+    foreach(app IN ITEMS sender receiver)
+        add_executable(${app} ${app}/main.cpp)
+        target_link_libraries(${app} PRIVATE reliable_udp)
+        add_test(NAME ${app}_startup COMMAND ${app})
+    endforeach()
+
+    add_executable(socket_tests tests/UdpSocketTests.cpp)
+    target_link_libraries(socket_tests PRIVATE network)
+    add_test(NAME udp_loopback COMMAND socket_tests)
+    set_tests_properties(udp_loopback sender_startup receiver_startup
+        PROPERTIES TIMEOUT 10)
+else()
+    message(STATUS "Only the portable tests are available. WinSock2 requires Windows.")
+endif()
