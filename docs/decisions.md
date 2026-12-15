@@ -28,7 +28,43 @@ od po 1400 B. Lista slobodnih indeksa omogućava uzimanje i vraćanje
 jednog bloka bez nove alokacije.
 
 Ove vrednosti služe za početne provere. Optimalan prozor utvrđuje se
-merenjem. Pre implementacije treba dogovoriti tačan zapis zaglavlja,
-varijantu CRC-a, granicu veličine poruke, kapacitete redova i trajanje
-evidencije završenih prenosa. Za sledeće odluke upisati datum, autora,
-izbor i razlog.
+merenjem. Kapacitete redova i trajanje evidencije završenih prenosa
+treba utvrditi pri implementaciji odgovarajućih celina.
+
+## Format datagrama v1
+
+Zaglavlje zauzima 28 bajtova. Sva višebajtna polja zapisuju se u mrežnom
+redosledu bajtova (big-endian), nezavisno od rasporeda C++ strukture.
+
+| Ofset | Bajtovi | Polje |
+| --- | --- | --- |
+| 0 | 2 | Oznaka `IK` (hex `49 4B`) |
+| 2 | 1 | Verzija `1` |
+| 3 | 1 | Tip `1` za DATA, `2` za ACK |
+| 4 | 8 | Nenulti identifikator prenosa |
+| 12 | 4 | Redni broj segmenta (od nule) |
+| 16 | 4 | Veličina cele poruke |
+| 20 | 2 | Dogovorena veličina korisnih podataka punog segmenta |
+| 22 | 2 | Broj korisnih bajtova u konkretnom datagramu |
+| 24 | 4 | CRC-32/ISO-HDLC |
+| 28 | 0–1372 | Korisni podaci |
+
+CRC koristi reflektovani polinom `0xEDB88320`, početnu vrednost i završni
+XOR `0xFFFFFFFF`. Računa se preko bajtova zaglavlja 0–23 i korisnih
+podataka. Datagramska dužina mora odgovarati zaglavlju.
+
+DATA segment pripada poruci do 16 MiB, što obuhvata predloženi test
+fajlom od 10 MB. Ofset za sastavljanje je redni broj puta veličina
+punog segmenta. Poslednji segment može biti kraći. Prazna poruka ima
+jedan DATA bez korisnih bajtova i sa rednim brojem nula. Svi segmenti
+istog prenosa treba da imaju jednake ukupnu veličinu poruke i veličinu
+punog segmenta. Prijemna nit proverava tu doslednost u evidenciji prenosa.
+
+ACK koristi identifikator prenosa i redni broj, dok su sva tri polja
+veličine nula. Predajna nit proverava adresu i port izvora i poredi ACK
+sa zapisom aktivnog prozora pomoću `matchesAck`. Oštećeni ili neispravni
+datagrami se odbacuju bez ACK-a.
+
+Ceo datagram staje u jedan postojeći blok od 1400 B. Kodek koristi
+bafer pozivaoca, bez alokacije. Dekodirani pogled na podatke važi dok
+je datagram dostupan.
