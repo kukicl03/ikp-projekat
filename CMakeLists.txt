@@ -37,6 +37,16 @@ target_link_libraries(packet_tests PRIVATE reliable_udp)
 add_test(NAME packet_format COMMAND packet_tests)
 
 if(WIN32)
+    target_sources(structures PRIVATE
+        structures/MessageQueue.h
+        structures/MessageQueue.cpp)
+    target_compile_definitions(structures PUBLIC WIN32_LEAN_AND_MEAN NOMINMAX)
+
+    add_executable(queue_tests tests/MessageQueueTests.cpp)
+    target_link_libraries(queue_tests PRIVATE structures)
+    add_test(NAME message_queue COMMAND queue_tests)
+    set_tests_properties(message_queue PROPERTIES TIMEOUT 10)
+
     add_library(network STATIC
         network/UdpSocket.h
         network/UdpSocket.cpp)
