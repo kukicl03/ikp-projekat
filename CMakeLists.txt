@@ -19,7 +19,9 @@ add_library(reliable_udp STATIC
     protocol/Config.h
     protocol/Config.cpp
     protocol/Packet.h
-    protocol/Packet.cpp)
+    protocol/Packet.cpp
+    protocol/SendWindow.h
+    protocol/SendWindow.cpp)
 target_include_directories(reliable_udp PUBLIC protocol)
 target_link_libraries(reliable_udp PUBLIC structures)
 
@@ -35,6 +37,10 @@ add_test(NAME protocol_config COMMAND config_tests)
 add_executable(packet_tests tests/PacketTests.cpp)
 target_link_libraries(packet_tests PRIVATE reliable_udp)
 add_test(NAME packet_format COMMAND packet_tests)
+
+add_executable(send_window_tests tests/SendWindowTests.cpp)
+target_link_libraries(send_window_tests PRIVATE reliable_udp)
+add_test(NAME send_window COMMAND send_window_tests)
 
 if(WIN32)
     target_sources(structures PRIVATE

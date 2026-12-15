@@ -54,7 +54,8 @@ Za svaki segment pozajmljuje blok iz pool-a i po završetku ga vraća.
 Neblokirajući soket i `select` sa vremenskim ograničenjem omogućavaju
 redovnu proveru rokova i zahteva za gašenje.
 
-**Predajni prozor** je kružni niz zapisa. Pošiljalac sme da pošalje više
+**Predajni prozor** implementiran je u `SendWindow`. Sledeće je spajanje
+sa redom poruka i WinSock petljom pošiljaoca. Pošiljalac sme da pošalje više
 segmenata unutar prozora pre prve potvrde. Za svaki beleži ACK, vreme
 poslednjeg slanja i broj pokušaja. Ponovo šalje nepotvrđeni segment po
 isteku roka. Uspeh zahteva sve potvrde. Prekoračenje broja pokušaja ili
