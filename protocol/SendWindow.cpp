@@ -15,6 +15,7 @@ bool SendWindow::start(const Config& config, std::uint64_t transferId,
     message_ = message;
     messageBytes_ = bytes;
     startedAt_ = nowMs;
+    retransmissions_ = 0;
     segmentCount_ = bytes == 0 ? 1 : (bytes - 1) / config_.segmentBytes + 1;
     base_ = 0;
     next_ = 0;
@@ -82,6 +83,7 @@ SendStatus SendWindow::sendPending(std::uint64_t nowMs, DatagramSender send, voi
         }
         switch (send(context, pool_.data(slot.block), slot.bytes)) {
         case DatagramSendResult::sent:
+            retransmissions_ += slot.attempts != 0;
             slot.sentAt = nowMs;
             ++slot.attempts;
             break;

@@ -76,16 +76,16 @@ TransferResult sendMessage(const UdpSocket& socket, const sockaddr_in& peer,
         }
         const int ready = socket.waitReadable(waitMs);
         if (ready == SOCKET_ERROR) {
-            return {SendStatus::error, WSAGetLastError()};
+            return {SendStatus::error, WSAGetLastError(), window.retransmissions()};
         }
         if (ready != 0) {
             const int error = readAck(socket.handle(), peer, window);
             if (error != 0) {
-                return {SendStatus::error, error};
+                return {SendStatus::error, error, window.retransmissions()};
             }
         }
     }
-    return {window.status(), link.error};
+    return {window.status(), link.error, window.retransmissions()};
 }
 
 } // namespace ikp

@@ -32,6 +32,8 @@ public:
     // Prekida aktivni prenos i vraća sve blokove.
     void cancel();
     SendStatus status() const { return status_; }
+    // Broj stvarno poslatih ponavljanja za poslednji započeti prenos.
+    std::uint64_t retransmissions() const { return retransmissions_; }
 
 private:
     struct Slot {
@@ -54,6 +56,7 @@ private:
     std::uint32_t messageBytes_ = 0;
     std::uint64_t transferId_ = 0;
     std::uint64_t startedAt_ = 0;
+    std::uint64_t retransmissions_ = 0;
     std::uint32_t segmentCount_ = 0;
     std::uint32_t base_ = 0;
     std::uint32_t next_ = 0;

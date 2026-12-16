@@ -11,6 +11,7 @@ namespace ikp {
 struct TransferResult {
     SendStatus status = SendStatus::error;
     int socketError = 0;
+    std::uint64_t retransmissions = 0;
 };
 
 // Prenosi jednu poruku preko već otvorenog neblokirajućeg soketa.
