@@ -4,8 +4,9 @@ Tim 25 · Industrijski komunikacioni protokoli · 2026/27.
 
 Primalac čita DATA datagrame, proverava CRC, šalje ACK i sastavlja
 poruke i kada segmenti stignu van redosleda. Gotovu poruku ispisuje ili
-čuva kao fajl. Pošiljalac na ovoj grani još samo proverava otvaranje
-soketa. Test `receiver_loopback` sam generiše pakete za proveru prijema.
+čuva kao fajl. Biblioteka sadrži i predajni prozor sa ponovnim slanjem.
+Konzolni pošiljalac trenutno proverava otvaranje soketa. Povezivanje
+predajnog prozora sa pošiljaocem je sledeći korak.
 
 ## Pokretanje na Windowsu
 
@@ -59,6 +60,7 @@ važe i kada se izgubi poslednji ACK.
 | `protocol_config` | Veličina segmenta i prozora odgovara kapacitetu pool-a, a rokovi i broj pokušaja su ispravni. |
 | `receive_window` | Proveravaju se redosled, duplikati, CRC, granice prozora, pun red, istek roka i 10.000 poruka u memoriji. |
 | `packet_format` | DATA i ACK se zapisuju i čitaju u mrežnom formatu. Proveravaju se CRC, dužina, kraći poslednji segment i poklapanje ACK-a. |
+| `send_window` | Proveravaju se slanje više segmenata, pomeranje prozora, ponovno slanje nepotvrđenog segmenta, rokovi i ponovno korišćenje pool-a. |
 | `message_queue` | Proveravaju se kapacitet, redosled, prelazak preko kraja niza, predaja 10.000 poruka između niti i buđenje pri gašenju. |
 | `sender_startup` | Pošiljalac može da otvori neblokirajući WinSock2 soket i završi rad. |
 | `receiver_startup` | Primalac otvara soket, pokreće i zaustavlja prijemnu nit. |
@@ -66,7 +68,7 @@ važe i kada se izgubi poslednji ACK.
 | `udp_loopback` | Dva lokalna soketa razmene binarni datagram. Test proverava i istek roka i čitanje sa praznog neblokirajućeg soketa. |
 
 Na macOS-u i Linuxu uz CMake, Make i C++17 kompajler mogu da se pokrenu
-testovi pool-a, konfiguracije, formata paketa i prijemnog prozora.
+testovi pool-a, konfiguracije, formata paketa i oba prozora.
 Za red, aplikacije i WinSock2 testove potreban je Windows.
 
 ```sh
@@ -83,6 +85,7 @@ Windowsu i macOS-u za pull requestove i izmene na grani `main`.
 | Putanja | Namena |
 | --- | --- |
 | [sender/](sender/) i [receiver/](receiver/) | Konzolne aplikacije i izlaz primljenih poruka |
+| [SendWindow](protocol/SendWindow.h) | Predajni prozor i ponovna slanja |
 | [ReceiveWindow](protocol/ReceiveWindow.h) i [Receiver](protocol/Receiver.h) | Prijemni prozor, sastavljanje poruke i Windows prijemna nit |
 | [protocol/](protocol/) | Biblioteka `reliable_udp` sa podešavanjima i zajedničkim formatom DATA i ACK datagrama |
 | [structures/](structures/) | Biblioteka `structures` sa pool-om segmenata i kružnim redom poruka |

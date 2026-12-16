@@ -104,3 +104,22 @@ slobodna mesta, a događaj za gašenje budi niti na oba kraja reda.
 `close` odbija nove upise i ostavlja zatečene poruke dostupnim za
 čitanje. Kod koji upravlja nitima zatvara red, čeka završetak niti, pa
 uništava red. Preostale bafere tada oslobađa sam red.
+
+## Predajni prozor
+
+Jedan `SendWindow` obrađuje jedan aktivni prenos i pozajmljuje njegov
+bafer do završetka. Kružno indeksira zapise po rednom broju i zadržava
+razmak od prvog nepotvrđenog segmenta do kraja prozora. ACK primljen
+van redosleda oslobađa blok iz pool-a, a prozor se pomera tek kada je
+potvrđen neprekidan niz od početka.
+
+Predajna nit koristi isti monotoni sat za `start`, `sendPending` i
+`acknowledge`. Poziva `sendPending` posle potvrde ili isteka periodičnog
+čekanja u `select`. Funkcija za slanje mapira uspešan `sendto` u
+`sent`, `WSAEWOULDBLOCK` u `wouldBlock`, a ostale greške u `error`.
+Samo stvarno poslati datagram troši pokušaj i pokreće rok za ACK.
+
+Predajna nit proverava adresu i port primaoca i dekodira ACK pre
+prosleđivanja prozoru. Identifikator prenosa mora da bude različit
+za uzastopne prenose do istog primaoca. Pri gašenju nit može pozvati
+`cancel` i osloboditi bafer poruke.
