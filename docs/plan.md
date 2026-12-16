@@ -27,10 +27,10 @@ izmenjene bajtove i ACK za pogrešan prenos.
 | Matija | Prijemna nit, prijemni prozor, sastavljanje poruke, deduplikacija i izlaz poruke ili fajla | Testovi segmenata van redosleda i ponovljenog završnog segmenta. Ispravan segment se potvrđuje kad je prihvaćen, a kompletna poruka se isporučuje jednom. |
 | Obojica | Povezivanje aplikacija, gašenje, merenja i predaja | Lokalni prenos, Clumsy, oko 10.000 zahteva, dva dogovorena stres testa i provera curenja resursa. |
 
-Luka prvo izdvaja interfejs reda za oba smera. Matija u međuvremenu može
-da radi na prijemnom prozoru uz `Packet.h` i postojeći pool. Pre spajanja
-aplikacija zajedno dogovoriti kapacitet redova, portove, način odabira
-izlaza za poruku ili fajl i trajanje evidencije završenih prenosa.
+Prijemna strana koristi zajednički red, format paketa i pool. Za spajanje
+sa pošiljaocem koristiti [dogovor za prijem](decisions.md#prijem-poruka).
+Proveriti poruku i binarni fajl između dva procesa, pa ponoviti probu
+sa izgubljenom poslednjom potvrdom.
 
 ## 2. Redovi i niti
 
@@ -39,10 +39,9 @@ izlaza za poruku ili fajl i trajanje evidencije završenih prenosa.
 | Pošiljalac | Čita poruku ili fajl i stavlja zahtev u kružni red za slanje. | Preuzima zahtev, deli ga na segmente, šalje ih i prati ACK i rokove. |
 | Primalac | Iz kružnog reda završenih poruka preuzima celu poruku i prikazuje je ili čuva kao fajl. | Prima datagrame, proverava format i CRC, potvrđuje segmente i sastavlja poruku. |
 
-Zajednički [red između niti](decisions.md#red-između-niti) je
-implementiran. Sledeće je povezivanje reda sa glavnom i protokolskom
-niti obe aplikacije. Pri povezivanju treba odabrati rok čekanja na
-pun red i način reagovanja na iscrpljen pool.
+Prijemna nit u `Receiver` povezuje WinSock2, `ReceiveWindow` i
+[red između niti](decisions.md#red-između-niti). Glavna nit primaoca
+prazni red i bira izlaz. Sledeće je povezivanje predajne strane.
 
 **Provera** za svaki red pokriva prazan i pun red, prelazak preko kraja
 niza, redosled poruka i buđenje niti pri gašenju.
