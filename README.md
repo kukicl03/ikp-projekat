@@ -82,6 +82,7 @@ nakon prekida sa **Ctrl+C**. Opcija `--check` samo proverava soket.
 | `receiver_startup` | Primalac otvara soket, pokreće i zaustavlja prijemnu nit. |
 | `receiver_loopback` | Test šalje UDP segmente prijemnoj niti, proverava ACK, red, jednu isporuku, sadržaj fajla i gašenje. |
 | `sender_loopback` | Konzolni pošiljalac šalje UTF-8 tekst i višesegmentni binarni fajl prijemnoj niti. Test poredi primljene bajtove i proverava jednu isporuku po prenosu. |
+| `udp_batch_10000` | Isti predajni i prijemni kod razmeni 10.000 poruka preko lokalnog UDP-a. Test proverava potvrde, sadržaj i jedinstvenost isporuke. |
 | `udp_loopback` | Dva lokalna soketa razmene binarni datagram. Test proverava i istek roka i čitanje sa praznog neblokirajućeg soketa. |
 
 Na macOS-u i Linuxu uz CMake, Make i C++17 kompajler mogu da se pokrenu
@@ -114,5 +115,6 @@ Windowsu i macOS-u za pull requestove i izmene na grani `main`.
 ![Glavne i protokolske niti, redovi, prozori i tok UDP segmenata i potvrda](docs/arhitektura.png)
 
 [Plan razvoja](docs/plan.md) prati dizajn tima. [Dnevnik odluka](docs/decisions.md)
-objašnjava početne parametre. [Plan testiranja](docs/testiranje.md) navodi
-merenja za završni izveštaj. [AGENTS.md](AGENTS.md) sadrži smernice za rad.
+objašnjava početne parametre. [Vodič za testiranje](docs/testiranje.md)
+obuhvata lokalnu probu, Clumsy, merenja i gašenje. [AGENTS.md](AGENTS.md)
+sadrži smernice za rad.

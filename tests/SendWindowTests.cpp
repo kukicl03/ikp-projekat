@@ -64,6 +64,7 @@ int checksSlidingAndLostAck()
     CHECK(wire.packetCount == 2);
     CHECK(window.sendPending(120, Wire::send, &wire) == SendStatus::active);
     CHECK(wire.packetCount == 3 && wire.sequences[2] == 0);
+    CHECK(window.retransmissions() == 1);
 
     CHECK(ack(window, 1, 0, 121));
     CHECK(window.sendPending(121, Wire::send, &wire) == SendStatus::active);
@@ -94,6 +95,7 @@ int checksFailuresAndReuse()
     CHECK(wire.packetCount == 2);
 
     CHECK(window.start(config, 5, nullptr, 0, 200));
+    CHECK(window.retransmissions() == 0);
     CHECK(window.sendPending(225, Wire::send, &wire) == SendStatus::active);
     CHECK(!ack(window, 5, 0, 230));
     CHECK(window.status() == SendStatus::transferTimeout);

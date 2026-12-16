@@ -102,6 +102,12 @@ if(WIN32)
     add_test(NAME sender_loopback COMMAND sender_tests $<TARGET_FILE:sender>)
     set_tests_properties(sender_loopback PROPERTIES TIMEOUT 25)
 
+    add_executable(udp_batch tests/UdpBatch.cpp sender/Transfer.cpp)
+    target_include_directories(udp_batch PRIVATE sender)
+    target_link_libraries(udp_batch PRIVATE reliable_udp bcrypt)
+    add_test(NAME udp_batch_10000 COMMAND udp_batch --count 10000 --bytes 64)
+    set_tests_properties(udp_batch_10000 PROPERTIES TIMEOUT 60)
+
     set_tests_properties(udp_loopback sender_startup receiver_startup receiver_loopback
         PROPERTIES TIMEOUT 10)
 else()
