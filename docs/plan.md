@@ -27,10 +27,9 @@ izmenjene bajtove i ACK za pogrešan prenos.
 | Matija | Prijemna nit, prijemni prozor, sastavljanje poruke, deduplikacija i izlaz poruke ili fajla | Testovi segmenata van redosleda i ponovljenog završnog segmenta. Ispravan segment se potvrđuje kad je prihvaćen, a kompletna poruka se isporučuje jednom. |
 | Obojica | Povezivanje aplikacija, gašenje, merenja i predaja | Lokalni prenos, Clumsy, oko 10.000 zahteva, dva dogovorena stres testa i provera curenja resursa. |
 
-Prijemna strana koristi zajednički red, format paketa i pool. Za spajanje
-sa pošiljaocem koristiti [dogovor za prijem](decisions.md#prijem-poruka).
-Proveriti poruku i binarni fajl između dva procesa, pa ponoviti probu
-sa izgubljenom poslednjom potvrdom.
+Obe strane koriste zajednički red, format paketa i pool. Lokalni test
+`sender_loopback` proverava prenos teksta i binarnog fajla. Sledeća proba
+između dve aplikacije koristi Clumsy i uključuje gubitak poslednje potvrde.
 
 ## 2. Redovi i niti
 
@@ -41,7 +40,8 @@ sa izgubljenom poslednjom potvrdom.
 
 Prijemna nit u `Receiver` povezuje WinSock2, `ReceiveWindow` i
 [red između niti](decisions.md#red-između-niti). Glavna nit primaoca
-prazni red i bira izlaz. Sledeće je povezivanje predajne strane.
+prazni red i bira izlaz. Predajna nit uzima zahtev iz istog tipa reda
+i povezuje `SendWindow` sa WinSock2.
 
 **Provera** za svaki red pokriva prazan i pun red, prelazak preko kraja
 niza, redosled poruka i buđenje niti pri gašenju.
@@ -53,8 +53,8 @@ Za svaki segment pozajmljuje blok iz pool-a i po završetku ga vraća.
 Neblokirajući soket i `select` sa vremenskim ograničenjem omogućavaju
 redovnu proveru rokova i zahteva za gašenje.
 
-**Predajni prozor** implementiran je u `SendWindow`. Sledeće je spajanje
-sa redom poruka i WinSock petljom pošiljaoca. Pošiljalac sme da pošalje više
+**Predajni prozor** implementiran je u `SendWindow` i povezan sa
+WinSock petljom pošiljaoca. Pošiljalac sme da pošalje više
 segmenata unutar prozora pre prve potvrde. Za svaki beleži ACK, vreme
 poslednjeg slanja i broj pokušaja. Ponovo šalje nepotvrđeni segment po
 isteku roka. Uspeh zahteva sve potvrde. Prekoračenje broja pokušaja ili

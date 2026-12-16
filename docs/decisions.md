@@ -116,10 +116,12 @@ potvrđen neprekidan niz od početka.
 Predajna nit koristi isti monotoni sat za `start`, `sendPending` i
 `acknowledge`. Poziva `sendPending` posle potvrde ili isteka periodičnog
 čekanja u `select`. Funkcija za slanje mapira uspešan `sendto` u
-`sent`, `WSAEWOULDBLOCK` u `wouldBlock`, a ostale greške u `error`.
+`sent`, `WSAEWOULDBLOCK` i `WSAENOBUFS` u `wouldBlock`, a ostale greške u `error`.
 Samo stvarno poslati datagram troši pokušaj i pokreće rok za ACK.
 
 Predajna nit proverava adresu i port primaoca i dekodira ACK pre
-prosleđivanja prozoru. Identifikator prenosa mora da bude različit
-za uzastopne prenose do istog primaoca. Pri gašenju nit može pozvati
-`cancel` i osloboditi bafer poruke.
+prosleđivanja prozoru. Za svaki prenos Windows generator daje novi
+nenulti 64-bitni identifikator. Glavna nit učitava jedan zahtev,
+predaje ga kroz red i čeka predajnu nit. **Ctrl+C** postavlja zahtev
+za prekid, koji nit proverava između kratkih čekanja na soketu.
+Nit poziva `cancel`, vraća blokove i završava pre zatvaranja soketa.

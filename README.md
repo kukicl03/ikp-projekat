@@ -4,9 +4,8 @@ Tim 25 · Industrijski komunikacioni protokoli · 2026/27.
 
 Primalac čita DATA datagrame, proverava CRC, šalje ACK i sastavlja
 poruke i kada segmenti stignu van redosleda. Gotovu poruku ispisuje ili
-čuva kao fajl. Biblioteka sadrži i predajni prozor sa ponovnim slanjem.
-Konzolni pošiljalac trenutno proverava otvaranje soketa. Povezivanje
-predajnog prozora sa pošiljaocem je sledeći korak.
+čuva kao fajl. Pošiljalac učitava tekst ili fajl i koristi predajni
+prozor za slanje i ponavljanje nepotvrđenih segmenata.
 
 ## Pokretanje na Windowsu
 
@@ -52,6 +51,23 @@ Primalac obrađuje jedan prenos do 16 MiB istovremeno. Za novu poruku
 koristi novi identifikator prenosa. [Pravila potvrđivanja i ponavljanja](docs/decisions.md#prijem-poruka)
 važe i kada se izgubi poslednji ACK.
 
+## Slanje poruka i fajlova
+
+Dok primalac radi, u drugom terminalu pokreni pošiljaoca. Svako
+pokretanje šalje jednu poruku. Tekst se prenosi u UTF-8, a fajl do
+16 MiB prenosi se bajt po bajt. Za fajl pokreni primaoca sa `--out`.
+
+```powershell
+.\build\windows\Debug\sender.exe --text "Ćao, svijete!"
+.\build\windows\Debug\sender.exe --file ".\primer.bin"
+.\build\windows\Debug\sender.exe --host 127.0.0.1 --port 9000 --window 8 --file ".\primer.bin"
+```
+
+Podrazumevani primalac je `127.0.0.1:9000` i prozor je 8. Za drugi
+računar prosledi njegovu IPv4 adresu i port izabran kod primaoca.
+Pošiljalac izlazi s kodom 0 nakon svih potvrda, 1 pri grešci ili 130
+nakon prekida sa **Ctrl+C**. Opcija `--check` samo proverava soket.
+
 ## Šta se proverava
 
 | Test | Očekivano ponašanje |
@@ -65,6 +81,7 @@ važe i kada se izgubi poslednji ACK.
 | `sender_startup` | Pošiljalac može da otvori neblokirajući WinSock2 soket i završi rad. |
 | `receiver_startup` | Primalac otvara soket, pokreće i zaustavlja prijemnu nit. |
 | `receiver_loopback` | Test šalje UDP segmente prijemnoj niti, proverava ACK, red, jednu isporuku, sadržaj fajla i gašenje. |
+| `sender_loopback` | Konzolni pošiljalac šalje UTF-8 tekst i višesegmentni binarni fajl prijemnoj niti. Test poredi primljene bajtove i proverava jednu isporuku po prenosu. |
 | `udp_loopback` | Dva lokalna soketa razmene binarni datagram. Test proverava i istek roka i čitanje sa praznog neblokirajućeg soketa. |
 
 Na macOS-u i Linuxu uz CMake, Make i C++17 kompajler mogu da se pokrenu
