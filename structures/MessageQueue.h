@@ -1,17 +1,9 @@
 #pragma once
 
+#include "Message.h"
 #include <windows.h>
 
-#include <cstdint>
-#include <memory>
-
 namespace ikp {
-
-// Vlasnik celovite poruke. Prazna poruka može imati nullptr i dužinu nula.
-struct Message {
-    std::unique_ptr<unsigned char[]> data;
-    std::uint32_t size = 0;
-};
 
 enum class QueueResult { ok, timeout, closed, error };
 

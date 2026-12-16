@@ -28,8 +28,7 @@ od po 1400 B. Lista slobodnih indeksa omogućava uzimanje i vraćanje
 jednog bloka bez nove alokacije.
 
 Ove vrednosti služe za početne provere. Optimalan prozor utvrđuje se
-merenjem. Kapacitete redova i trajanje evidencije završenih prenosa
-treba utvrditi pri implementaciji odgovarajućih celina.
+merenjem.
 
 ## Format datagrama v1
 
@@ -68,6 +67,30 @@ datagrami se odbacuju bez ACK-a.
 Ceo datagram staje u jedan postojeći blok od 1400 B. Kodek koristi
 bafer pozivaoca, bez alokacije. Dekodirani pogled na podatke važi dok
 je datagram dostupan.
+
+## Prijem poruka
+
+Početne odluke za prijemnu stranu od 16. decembra 2026.
+
+- Jedan aktivan prenos određuju IPv4 adresa, UDP port pošiljaoca i
+  `transferId`. Prvi segment unutar prozora određuje dužine poruke i
+  segmenta. Primalac odbacuje nedosledne dužine i pakete izvan prozora.
+  Pošiljalac zadržava isti soket do poslednje potvrde.
+- Prijemni prozor koristi kružni niz indeksa blokova iz pool-a. Čim može
+  da prepiše neprekinut niz u bafer poruke, vraća blokove u pool.
+  Svaki prihvaćeni segment dobija ACK. Isti segment može dobiti novu
+  potvrdu bez novog upisa u poruku.
+- ACK za segment koji upotpunjuje poruku čeka uspešnu predaju u red.
+  Ako je red pun, prozor zadržava poruku i pokušava ponovo pri sledećem
+  ponavljanju DATA paketa. Potvrda se odnosi na prijem u memoriji.
+  Glavna nit zasebno prijavljuje eventualnu grešku pri upisu na disk.
+- Rok za sastavljanje teče od prvog segmenta. Posle uspešne predaje
+  primalac pamti poslednjih 16.384 završenih prenosa najduže još jedan
+  `transferTimeoutMs` (podrazumevano 120 s). Ta evidencija sadrži samo
+  metapodatke i pokriva planiranu seriju od 10.000 zahteva. Stariji ID
+  može ponovo biti prihvaćen nakon isteka ili zamene zapisa.
+- Za lokalnu probu izabrani su `127.0.0.1`, UDP port 9000 i prozor 8.
+  Primalac bira režim ispisa ili čuvanja fajlova preko opcije `--out`.
 
 ## Red između niti
 

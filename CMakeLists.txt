@@ -11,11 +11,14 @@ else()
 endif()
 
 add_library(structures STATIC
+    structures/Message.h
     structures/BufferPool.h
     structures/BufferPool.cpp)
 target_include_directories(structures PUBLIC structures)
 
 add_library(reliable_udp STATIC
+    protocol/ReceiveWindow.h
+    protocol/ReceiveWindow.cpp
     protocol/Config.h
     protocol/Config.cpp
     protocol/Packet.h
@@ -31,6 +34,10 @@ add_test(NAME buffer_pool COMMAND pool_tests)
 add_executable(config_tests tests/ConfigTests.cpp)
 target_link_libraries(config_tests PRIVATE reliable_udp)
 add_test(NAME protocol_config COMMAND config_tests)
+
+add_executable(receive_window_tests tests/ReceiveWindowTests.cpp)
+target_link_libraries(receive_window_tests PRIVATE reliable_udp)
+add_test(NAME receive_window COMMAND receive_window_tests)
 
 add_executable(packet_tests tests/PacketTests.cpp)
 target_link_libraries(packet_tests PRIVATE reliable_udp)
@@ -53,18 +60,31 @@ if(WIN32)
     target_include_directories(network PUBLIC network)
     target_compile_definitions(network PUBLIC WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(network PUBLIC ws2_32)
+    target_sources(reliable_udp PRIVATE
+        protocol/Receiver.h
+        protocol/Receiver.cpp)
     target_link_libraries(reliable_udp PUBLIC network)
 
     foreach(app IN ITEMS sender receiver)
         add_executable(${app} ${app}/main.cpp)
         target_link_libraries(${app} PRIVATE reliable_udp)
-        add_test(NAME ${app}_startup COMMAND ${app})
     endforeach()
+    target_sources(receiver PRIVATE receiver/Output.cpp receiver/Output.h)
+    if(MINGW)
+        target_link_options(receiver PRIVATE -municode)
+    endif()
+    add_test(NAME sender_startup COMMAND sender)
+    add_test(NAME receiver_startup COMMAND receiver --check)
 
     add_executable(socket_tests tests/UdpSocketTests.cpp)
     target_link_libraries(socket_tests PRIVATE network)
     add_test(NAME udp_loopback COMMAND socket_tests)
-    set_tests_properties(udp_loopback sender_startup receiver_startup
+
+    add_executable(receiver_tests tests/ReceiverTests.cpp receiver/Output.cpp)
+    target_include_directories(receiver_tests PRIVATE receiver)
+    target_link_libraries(receiver_tests PRIVATE reliable_udp)
+    add_test(NAME receiver_loopback COMMAND receiver_tests)
+    set_tests_properties(udp_loopback sender_startup receiver_startup receiver_loopback
         PROPERTIES TIMEOUT 10)
 else()
     message(STATUS "Only the portable tests are available. WinSock2 requires Windows.")
