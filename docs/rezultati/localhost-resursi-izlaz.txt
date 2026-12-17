@@ -1,0 +1,5 @@
+port=49665 requests=12 bytes_per_request=10485760 window=8
+snapshot=before pid=2848 pause_seconds=4
+snapshot=after pid=2848 pause_seconds=4
+attempted=12 acknowledged=12 delivered=12 successful=12 failed=0 duplicates=0 invalid=0 receiver_error=0
+elapsed_s=9.445713 useful_bytes=125829120 goodput_MiB_s=12.704 retransmissions=0
