@@ -77,6 +77,7 @@ nakon prekida sa **Ctrl+C**. Opcija `--check` samo proverava soket.
 | `receive_window` | Proveravaju se redosled, duplikati, CRC, granice prozora, pun red, istek roka i 10.000 poruka u memoriji. |
 | `packet_format` | DATA i ACK se zapisuju i čitaju u mrežnom formatu. Proveravaju se CRC, dužina, kraći poslednji segment i poklapanje ACK-a. |
 | `send_window` | Proveravaju se slanje više segmenata, pomeranje prozora, ponovno slanje nepotvrđenog segmenta, rokovi i ponovno korišćenje pool-a. |
+| `protocol_integration` | Oba prozora razmenjuju DATA i ACK u memoriji. Proveravaju se gubici, oštećenje, promena redosleda, duplikati, oporavak posle neuspeha i 10.000 pojedinačnih isporuka. |
 | `message_queue` | Proveravaju se kapacitet, redosled, prelazak preko kraja niza, predaja 10.000 poruka između niti i buđenje pri gašenju. |
 | `sender_startup` | Pošiljalac može da otvori neblokirajući WinSock2 soket i završi rad. |
 | `receiver_startup` | Primalac otvara soket, pokreće i zaustavlja prijemnu nit. |
@@ -86,7 +87,7 @@ nakon prekida sa **Ctrl+C**. Opcija `--check` samo proverava soket.
 | `udp_loopback` | Dva lokalna soketa razmene binarni datagram. Test proverava i istek roka i čitanje sa praznog neblokirajućeg soketa. |
 
 Na macOS-u i Linuxu uz CMake, Make i C++17 kompajler mogu da se pokrenu
-testovi pool-a, konfiguracije, formata paketa i oba prozora.
+testovi pool-a, konfiguracije, formata paketa i oba prozora, uključujući njihovu integraciju.
 Za red, aplikacije i WinSock2 testove potreban je Windows.
 
 ```sh
@@ -94,6 +95,10 @@ cmake --preset portable
 cmake --build --preset portable
 ctest --preset portable
 ```
+
+Za dodatnu [simulaciju prenosa 10 MiB](docs/testiranje.md#simulacija-bez-soketa)
+pokreni `./build/portable/protocol_integration_tests --stress`.
+Simulacija koristi kontrolisani sat. Propusnost se meri zasebno na Windowsu.
 
 [GitHub Actions](.github/workflows/build.yml) koristi iste komande na
 Windowsu i macOS-u za pull requestove i izmene na grani `main`.
