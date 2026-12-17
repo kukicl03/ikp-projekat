@@ -49,6 +49,11 @@ add_executable(send_window_tests tests/SendWindowTests.cpp)
 target_link_libraries(send_window_tests PRIVATE reliable_udp)
 add_test(NAME send_window COMMAND send_window_tests)
 
+add_executable(protocol_integration_tests tests/ProtocolIntegrationTests.cpp)
+target_link_libraries(protocol_integration_tests PRIVATE reliable_udp)
+add_test(NAME protocol_integration COMMAND protocol_integration_tests)
+set_tests_properties(protocol_integration PROPERTIES TIMEOUT 30)
+
 if(WIN32)
     target_sources(structures PRIVATE
         structures/MessageQueue.h

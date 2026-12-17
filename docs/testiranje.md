@@ -1,7 +1,38 @@
 # Testiranje i predaja
 
-Sve komande pokreni u PowerShell-u iz korena repozitorijuma na Windowsu.
-Preduslovi za build su u [README-u](../README.md).
+Komande se pokreću iz korena repozitorijuma. Preduslovi za izgradnju
+su u [README-u](../README.md). Za mrežne probe koristi PowerShell na Windowsu.
+
+## Simulacija bez soketa
+
+Na macOS-u i Linuxu pokreni sledeće komande.
+
+```sh
+cmake --preset portable
+cmake --build --preset portable
+ctest --preset portable
+./build/portable/protocol_integration_tests --stress
+```
+
+Među šest testova je `protocol_integration`. On kopira DATA iz predajnog
+prozora i vraća mu ACK koji generiše prijemni prozor. U prvoj probi gubi
+segment 0, menja bajt segmenta 1 posle računanja CRC-a i dvaput prosleđuje
+segment 2. Po isteku roka očekuje samo segmente 0 i 1. U drugoj probi
+odbacuje završni ACK i proverava da ponovljeni DATA dobija ACK bez druge
+isporuke. Slede prekid posle poslednjeg pokušaja, novi prenos prazne
+poruke i 10.000 zasebnih prenosa sa proverom sadržaja.
+
+Dodatna opcija `--stress` pokreće 11 proba sa 10 MiB. Bez gubitaka
+svih sedam veličina prozora treba da prenese sadržaj bajt po bajt.
+Sa prozorom 8 simulacija odbacuje svaki 20. ili svaki 5. DATA, računajući
+i ponavljanja. Uz čekanje ACK od 250 ms oba prenosa dostižu ukupni rok
+od 120 s bez isporuke. Sa 50 ms oba treba da se završe jednom isporukom.
+Izlaz 0 znači da se svaki ishod poklopio sa očekivanim, uključujući
+dva slučaja `transferTimeout`.
+
+Polje `simulated_ms` broji samo čekanje na potvrde. Obrada paketa i
+mrežni put u modelu traju nula milisekundi. Za izbor prozora i roka
+koristi merenja preko UDP-a iz odeljaka 4 i 5.
 
 ## 1. Izgradi i pokreni automatske provere
 
@@ -11,7 +42,9 @@ cmake --build --preset windows
 ctest --preset windows
 ```
 
-Očekuje se 12 prolaznih testova. `receiver_loopback` šalje i oštećeni
+Očekuje se 13 prolaznih testova. Za zasebnu simulaciju na Windowsu pokreni
+`.\build\windows\Debug\protocol_integration_tests.exe --stress`.
+`receiver_loopback` šalje i oštećeni
 datagram da proveri CRC. `send_window` simulira izgubljeni ACK i proverava
 koji segment se ponavlja. `receive_window` proverava redosled segmenata i
 ponovljeni završni segment, a `sender_loopback` pokreće pravi
@@ -112,6 +145,8 @@ $LASTEXITCODE
 ## 5. Dva stres testa i merenje resursa
 
 Konačne scenarije dogovorite sa asistentima. Za početak koristite kombinacije iz tabele.
+U [nacrtu izveštaja](IKP25-izvestaj-nacrt.docx) su rezultati simulacije
+i zasebna tabela za merenja preko UDP-a na Windowsu.
 
 | Test | Menjati | Držati isto |
 | --- | --- | --- |
@@ -124,10 +159,22 @@ prenosa u seriji i zbirnu propusnost. Za medijanu pojedinačnih prenosa
 koristi `--count 1` i pokreni tri odvojene serije.
 
 ```powershell
-# Primjer za prozor 8; u imenu loga naznači stvarnu stopu i broj probe.
-.\build\windows\Debug\udp_batch.exe --port 19000 --count 1 --bytes 10485760 --window 8 |
-  Tee-Object .\build\logovi\drop-05-w08-proba1.txt
-$LASTEXITCODE
+# Pokreni blok tri puta. Pre svakog pokretanja podesi Clumsy i upiši 0, 5 ili 20.
+# Promenljiva $drop samo označava uslove merenja.
+$drop = 0
+$windows = if ($drop -eq 0) { 1,2,4,8,16,32,64 } else { 8 }
+$dir = New-Item -ItemType Directory -Path ("build/logovi/drop-$drop-" + (Get-Date -Format yyyyMMdd-HHmmss-fff)) -Force
+git rev-parse HEAD | Set-Content (Join-Path $dir.FullName 'commit.txt')
+foreach ($w in $windows) {
+    foreach ($trial in 1..3) {
+        $log = Join-Path $dir.FullName "w$w-proba$trial.txt"
+        .\build\windows\Debug\udp_batch.exe --port 19000 --count 1 --bytes 10485760 --window $w 2>&1 |
+            Tee-Object -FilePath $log
+        $code = $LASTEXITCODE
+        "exit_code=$code" | Out-File -FilePath $log -Append
+        if ($code -eq 130) { throw "Prekid serije" }
+    }
+}
 ```
 
 Za svaki rezultat zapiši verziju koda (SHA commita), okruženje, prozor,
