@@ -82,6 +82,12 @@ rok od 120 s. Sa 50 ms oba su uspela. Polje `simulated_ms` sabira samo
 odbacivanja kod lokalnog UDP posrednika. Rok od 50 ms ostaje kandidat
 za mrežnu proveru.
 
+## Ponovljena merenja na Windows Serveru 2022
+
+[Tri nove serije sa po 10.000 poruka](windows-ci/README.md) imaju odvojene
+logove i brojače. Ne kombinuju se sa prethodnim merenjima na lokalnom
+računaru jer su hardver i veličina tereta različiti.
+
 ## Provere pre predaje
 
 - Luka ponavlja merenje prozora na LAN-u i potvrđuje izbor prozora uz uspešnost i raspon propusnosti.
