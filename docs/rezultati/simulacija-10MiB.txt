@@ -1,0 +1,11 @@
+window=1 ack_ms=250 drop_every=0 sent=10240 dropped=0 retries=0 simulated_ms=0 status=complete
+window=2 ack_ms=250 drop_every=0 sent=10240 dropped=0 retries=0 simulated_ms=0 status=complete
+window=4 ack_ms=250 drop_every=0 sent=10240 dropped=0 retries=0 simulated_ms=0 status=complete
+window=8 ack_ms=250 drop_every=0 sent=10240 dropped=0 retries=0 simulated_ms=0 status=complete
+window=16 ack_ms=250 drop_every=0 sent=10240 dropped=0 retries=0 simulated_ms=0 status=complete
+window=32 ack_ms=250 drop_every=0 sent=10240 dropped=0 retries=0 simulated_ms=0 status=complete
+window=64 ack_ms=250 drop_every=0 sent=10240 dropped=0 retries=0 simulated_ms=0 status=complete
+window=8 ack_ms=250 drop_every=20 sent=9607 dropped=480 retries=479 simulated_ms=120000 status=transferTimeout
+window=8 ack_ms=250 drop_every=5 sent=4802 dropped=960 retries=958 simulated_ms=120000 status=transferTimeout
+window=8 ack_ms=50 drop_every=20 sent=10778 dropped=538 retries=538 simulated_ms=26900 status=complete
+window=8 ack_ms=50 drop_every=5 sent=12799 dropped=2559 retries=2559 simulated_ms=64000 status=complete
