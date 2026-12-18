@@ -114,6 +114,48 @@ snimke memorije.
 
 ## 4. Clumsy na testnom UDP portu
 
+### Automatska proba na Windowsu
+
+[ClumsyProbe.py](../tests/windows/ClumsyProbe.py) koristi Python 3.9+
+i već izgrađene Debug programe. [GitHub Actions](../.github/workflows/clumsy.yml)
+raspakuje Clumsy 0.3 x64 u `build/clumsy/` posle provere SHA-256.
+Na lokalnom računaru koristi isto izdanje i strukturu direktorijuma,
+pokreni administratorski terminal i oslobodi UDP port 19000. Skripta
+sama pokreće i zaustavlja svoj primerak Clumsyja. Ne pokreći istovremeno
+ručni filter ili drugu probu na tom portu.
+
+```powershell
+python tests/windows/ClumsyProbe.py baseline
+python tests/windows/ClumsyProbe.py effects
+python tests/windows/ClumsyProbe.py file
+foreach ($rate in 5,20) {
+    foreach ($trial in 1..3) {
+        python tests/windows/ClumsyProbe.py "$rate-$trial"
+    }
+}
+```
+
+Pre merenja odvojena kontrola šalje 400 numerisanih UDP datagrama kroz
+isti filter. Očekivana promena mora se videti u kontroli. Njen broj
+odbačenih paketa odnosi se samo na kontrolni niz. Režim `baseline`
+pokreće tri prenosa bez filtera. Režim `effects` odvojeno proverava
+duplikate, redosled i gubitak ACK-a za poruke sa jednim segmentom.
+Režim `file` pokreće dva procesa pri 20% gubitka DATA i upoređuje
+primljeni fajl sa originalom ako je isporučen.
+
+Komande iznad koriste rok iz lokalne izgradnje, podrazumevano 250 ms.
+Radni tok za Clumsy na grani `izvestaj-posiljalac` pri promeni skripte
+ili samog toka postavlja 50 ms samo u privremenoj kopiji za merenje.
+Pri ručnom pokretanju toka može se izabrati 250 ili 50 ms.
+[Rezultati i logovi](rezultati/clumsy/README.md) razdvojeni su po roku.
+
+Logovi se dopisuju u `build/clumsy-results/results.jsonl`. Sačuvaj
+datoteku posle svake serije. Za ocenu prenosa gledaj i izlazni kod
+pošiljaoca ili polje `failed` u ispisu programa. Očekivani neuspeh
+prenosa pri gubitku može dati uspešno završenu proveru.
+
+### Ručno podešavanje
+
 1. Preuzmi Windows x64 izdanje, raspakuj ga i pokreni s administratorskim
    pravima. Običan build i `udp_batch.exe` pokreću se iz već otvorenog
    terminala. [Zvanični Clumsy priručnik](https://jagt.github.io/clumsy/manual)
@@ -168,8 +210,7 @@ memoriji, pa se broj sačuvanih fajlova proverava zasebno.
 
 Konačne scenarije dogovorite sa asistentima. Za početak koristite kombinacije iz tabele.
 U [nacrtu izveštaja](IKP25-izvestaj-nacrt.docx) su opis obe strane,
-simulacije i lokalna merenja na Windowsu. U poslednje dve tabele upišite
-rezultate novih proba i putanje do logova. Razdvojite podatke dobijene
+simulacije i lokalna merenja na Windowsu. Pri dopuni razdvojite podatke dobijene
 preko lokalnog UDP posrednika, pomoću Clumsyja i na LAN-u.
 
 | Test | Menjati | Držati isto |
@@ -213,8 +254,8 @@ probu zadrži `elapsed_s`, broj isporuka, izlazni kod i grešku ako je ima.
 Sam kod 1 ne otkriva da li je istekao rok. Za tu proveru koristi i
 ispis `sender.exe` iz probe sa odvojenim procesima.
 
-Osnovne probe koriste rok za ACK od 250 ms. Rezultati sa 50 ms postoje
-samo u simulaciji. Poređenje na mreži vodi odvojeno od osnovne serije
+Osnovne probe koriste rok za ACK od 250 ms. Poređenje na LAN-u
+vodi odvojeno od osnovne serije
 i zabeleži konfiguraciju korišćenu za izgradnju oba programa.
 
 1. Otvori `perfmon.exe` i pripremi **Data Collector Set** ili dodaj
@@ -325,7 +366,7 @@ benchmarka koristi **Ctrl+C** u njegovom terminalu.
 - Iz `build/logovi/` prenesi u `docs/rezultati/` pregledane logove
   i sažetke merenja, uključujući neuspele probe. Ukloni privatne putanje
   i podatke o računaru koji nisu potrebni za ponavljanje merenja.
-  U poslednjim tabelama izveštaja navedi relativne putanje do priloga.
+  U izveštaju navedi relativne putanje do priloga.
 - Pripremiti PDF, DOCX ili PPT sa poglavljima **Uvod**, **Dizajn**
   (dijagram i obrazloženje), **Strukture podataka**, **Rezultati testiranja**,
   **Zaključak** i **Potencijalna unapređenja**.
