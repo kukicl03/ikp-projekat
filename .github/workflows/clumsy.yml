@@ -1,0 +1,38 @@
+name: Clumsy loopback
+on:
+  workflow_dispatch:
+  push:
+    branches: [izvestaj-posiljalac]
+    paths:
+      - 'tests/windows/ClumsyProbe.py'
+      - '.github/workflows/clumsy.yml'
+permissions:
+  contents: read
+jobs:
+  loopback:
+    runs-on: windows-2022
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [effects, file, baseline, '5-1', '5-2', '5-3', '20-1', '20-2', '20-3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cmake --preset windows
+      - run: cmake --build --preset windows --target udp_batch sender receiver
+      - name: Verify Clumsy release and run local test
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/jagt/clumsy/releases/download/0.3/clumsy-0.3-win64-a.zip' -OutFile build/clumsy.zip
+          if ((Get-FileHash build/clumsy.zip).Hash -ne 'f50dc734148815831c67d9fc2c246c22d421c53dcea51e26eee905b0b2806c27') {
+            throw 'Clumsy archive checksum mismatch'
+          }
+          Expand-Archive build/clumsy.zip build/clumsy
+          python tests/windows/ClumsyProbe.py ${{ matrix.probe }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clumsy-${{ matrix.probe }}
+          path: build/clumsy-results/
