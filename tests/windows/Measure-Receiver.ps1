@@ -4,7 +4,7 @@ param([switch]$Heap)
 $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path 'build/windows/Debug/udp_batch.exe').Path
 $root = New-Item -ItemType Directory -Path ("build/receiver-" + (Get-Date -Format yyyyMMdd-HHmmss-fff))
-$pause = if ($Heap) { 30 } else { 5 }
+$pause = if ($Heap) { 10 } else { 5 }
 $paths = @('\Process(udp_batch)\ID Process', '\Process(udp_batch)\Handle Count',
     '\Process(udp_batch)\Thread Count', '\Process(udp_batch)\Private Bytes',
     '\System\Context Switches/sec')
