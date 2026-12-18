@@ -66,8 +66,36 @@ Pri većem gubitku protokol je kontrolisano završio po isteku podešenog roka o
 
 U odvojenoj proveri posrednik je namerno promenio redosled segmenata, duplirao jedan DATA, poslao oštećenu kopiju i odbacio prvi ACK za segment s najvećim rednim brojem. Pošiljalac je završio uspešno, taj ACK je stigao ponovo, a primalac je sačuvao tačno jedan identičan fajl od 3.074 B. Primalac je na Ctrl+Break završio sa kodom 0. Zaseban pokušaj prekida pošiljaoca dok čeka ACK završio je kodom 130.
 
+## Simulacija u memoriji na macOS-u
+
+Dana 18. decembra 2026. iz čiste arhive sa izvornim kodom revizije
+`05199fe` pokrenuti su CMake i CTest sa postavkom `portable` na macOS-u
+(ARM64, AppleClang 21). Prošlo je svih šest testova.
+[Ispis dodatnih 11 proba](simulacija-10MiB.txt) dobijen je komandom
+`./build/portable/protocol_integration_tests --stress`.
+
+Bez gubitaka svih sedam prozora prenelo je po 10 MiB. Sa prozorom 8
+simulacija odbacuje svaki 20. ili svaki 5. DATA datagram, uključujući
+ponavljanja. Uz rok za ACK od 250 ms oba prenosa dostigla su ukupni
+rok od 120 s. Sa 50 ms oba su uspela. Polje `simulated_ms` sabira samo
+čekanje na potvrde. Raspored gubitaka razlikuje se od nasumičnog
+odbacivanja kod lokalnog UDP posrednika. Rok od 50 ms ostaje kandidat
+za mrežnu proveru.
+
+## Ponovljena merenja na Windows Serveru 2022
+
+[Tri nove serije sa po 10.000 poruka](windows-ci/README.md) imaju odvojene
+logove i brojače. Ne kombinuju se sa prethodnim merenjima na lokalnom
+računaru jer su hardver i veličina tereta različiti.
+
+## Clumsy na Windows Serveru 2022
+
+[Rezultati Clumsy proba i izvorni logovi](clumsy/README.md) obuhvataju
+prenose 10 MiB, neuspele pokušaje, odvojene procese, dupliranje, promenu
+redosleda i izgubljene završne potvrde. Za tumačenje je bitno razlikovati
+zadat procenat u alatu od broja gubitaka u kontrolnom nizu.
+
 ## Provere pre predaje
 
 - Luka ponavlja merenje prozora na LAN-u i potvrđuje izbor prozora uz uspešnost i raspon propusnosti.
-- Matija ponavlja scenarije u Clumsyju i prilaže logove za 0%, 5% i 20% gubitka, duplikate, promenu redosleda i izgubljen završni ACK. Prilaže i rezultate urednog gašenja, kontekstne promene i poređenje UMDH snimaka.
 - Obojica potvrđuju konačne stres scenarije sa asistentima i unose ih u dokumentaciju za odbranu. [Postupak za testiranje](../testiranje.md)

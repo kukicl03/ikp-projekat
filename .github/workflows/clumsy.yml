@@ -1,0 +1,59 @@
+name: Clumsy loopback
+on:
+  workflow_dispatch:
+    inputs:
+      ack_ms:
+        description: ACK timeout for this test build only
+        type: choice
+        options: ['250', '50']
+        default: '250'
+  push:
+    branches: [izvestaj-posiljalac]
+    paths:
+      - 'tests/windows/ClumsyProbe.py'
+      - '.github/workflows/clumsy.yml'
+permissions:
+  contents: read
+jobs:
+  loopback:
+    runs-on: windows-2022
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [effects, file, baseline, '5-1', '5-2', '5-3', '20-1', '20-2', '20-3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure ACK timeout in the temporary test checkout
+        shell: pwsh
+        env:
+          ACK_MS: ${{ inputs.ack_ms || '50' }}
+        run: |
+          if ($env:ACK_MS -notin '50','250') { throw 'Unexpected ACK timeout' }
+          $file = 'protocol/Config.h'
+          $source = Get-Content $file -Raw
+          if (!$source.Contains('int ackTimeoutMs = 250;')) { throw 'Check Config.h' }
+          $source.Replace('int ackTimeoutMs = 250;', "int ackTimeoutMs = $env:ACK_MS;") |
+            Set-Content $file -NoNewline -Encoding utf8NoBOM
+          Get-Content $file | Select-String ackTimeoutMs
+      - run: cmake --preset windows
+      - run: cmake --build --preset windows --target udp_batch sender receiver
+      - name: Verify Clumsy release and run local test
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/jagt/clumsy/releases/download/0.3/clumsy-0.3-win64-a.zip' -OutFile build/clumsy.zip
+          if ((Get-FileHash build/clumsy.zip).Hash -ne 'f50dc734148815831c67d9fc2c246c22d421c53dcea51e26eee905b0b2806c27') {
+            throw 'Clumsy archive checksum mismatch'
+          }
+          Expand-Archive build/clumsy.zip build/clumsy
+          New-Item -Type Directory -Path build/clumsy-results | Out-Null
+          Select-String 'ackTimeoutMs' protocol/Config.h | ForEach-Object Line |
+            Set-Content build/clumsy-results/config.txt
+          python tests/windows/ClumsyProbe.py ${{ matrix.probe }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clumsy-${{ matrix.probe }}
+          path: build/clumsy-results/

@@ -1,0 +1,115 @@
+// Debug library initialized ...
+7FF7F4600000-7FF7F4620FFF DBGHELP: udp_batch - private symbols & lines
+        D:\a\ikp-projekat\ikp-projekat\build\windows\Debug\udp_batch.pdb
+7FF9468C0000-7FF946AC3FFF DBGHELP: ntdll - export symbols
+7FF9451C0000-7FF94527DFFF DBGHELP: KERNEL32 - export symbols
+7FF943DF0000-7FF944160FFF DBGHELP: KERNELBASE - export symbols
+7FF9446B0000-7FF9446D6FFF DBGHELP: bcrypt - export symbols
+7FF945BB0000-7FF945C29FFF DBGHELP: WS2_32 - export symbols
+7FF945A90000-7FF945BAFFFF DBGHELP: RPCRT4 - export symbols
+7FF927F30000-7FF927F3EFFF DBGHELP: VCRUNTIME140_1D - export symbols
+7FF915350000-7FF915430FFF DBGHELP: MSVCP140D - export symbols
+7FF921500000-7FF92152FFFF DBGHELP: VCRUNTIME140D - export symbols
+7FF911230000-7FF911433FFF DBGHELP: ucrtbased - export symbols
+7FF943270000-7FF9432D7FFF DBGHELP: mswsock - export symbols
+7FF942660000-7FF942676FFF DBGHELP: kernel.appcore - export symbols
+7FF945C30000-7FF945CD2FFF DBGHELP: msvcrt - export symbols
+7FF944470000-7FF9444EEFFF DBGHELP: bcryptprimitives - export symbols
+//
+// Each log entry has the following syntax:
+//
+// + BYTES_DELTA (NEW_BYTES - OLD_BYTES) NEW_COUNT allocs BackTrace TRACEID
+// + COUNT_DELTA (NEW_COUNT - OLD_COUNT) BackTrace TRACEID allocations
+//     ... stack trace ...
+//
+// where:
+//
+//     BYTES_DELTA - increase in bytes between before and after log
+//     NEW_BYTES - bytes in after log
+//     OLD_BYTES - bytes in before log
+//     COUNT_DELTA - increase in allocations between before and after log
+//     NEW_COUNT - number of allocations in after log
+//     OLD_COUNT - number of allocations in before log
+//     TRACEID - decimal index of the stack trace in the trace database
+//         (can be used to search for allocation instances in the original
+//         UMDH logs).
+//
+
+
++     200 (   200 -     0)      1 allocs	BackTrace556DBE57
++       1 (     1 -     0)	BackTrace556DBE57	allocations
+
+	ntdll!RtlIsNonEmptyDirectoryReparsePointAllowed+7D10
+	bcryptprimitives!ProcessPrng+6C8
+	bcryptprimitives!ProcessPrng+558
+	bcryptprimitives!???+0 : 7FF9444793F1
+	bcryptprimitives!???+0 : 7FF944479398
+	bcrypt!BCryptGenRandom+BA
+	bcrypt!BCryptGenRandom+171
+	udp_batch!ikp::sendMessage+6F (D:\a\ikp-projekat\ikp-projekat\sender\Transfer.cpp, 58)
+	udp_batch!`anonymous namespace'::runBatch+4D0 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 161)
+	udp_batch!main+C4 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 215)
+	udp_batch!invoke_main+39 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 79)
+	udp_batch!__scrt_common_main_seh+132 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 288)
+	udp_batch!__scrt_common_main+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 331)
+	udp_batch!mainCRTStartup+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_main.cpp, 17)
+	KERNEL32!BaseThreadInitThunk+10
+	ntdll!RtlUserThreadStart+2B
+
++     1d8 (   1d8 -     0)      1 allocs	BackTrace556DC757
++       1 (     1 -     0)	BackTrace556DC757	allocations
+
+	ntdll!RtlIsNonEmptyDirectoryReparsePointAllowed+7D10
+	ntdll!TpAllocWait+8C
+	ntdll!RtlRegisterWait+1A0
+	KERNELBASE!RegisterWaitForSingleObjectEx+47
+	bcrypt!BCryptDestroyKey+2EC
+	bcrypt!BCryptGenRandom+1EA
+	udp_batch!ikp::sendMessage+6F (D:\a\ikp-projekat\ikp-projekat\sender\Transfer.cpp, 58)
+	udp_batch!`anonymous namespace'::runBatch+4D0 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 161)
+	udp_batch!main+C4 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 215)
+	udp_batch!invoke_main+39 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 79)
+	udp_batch!__scrt_common_main_seh+132 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 288)
+	udp_batch!__scrt_common_main+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 331)
+	udp_batch!mainCRTStartup+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_main.cpp, 17)
+	KERNEL32!BaseThreadInitThunk+10
+	ntdll!RtlUserThreadStart+2B
+
++     190 (   190 -     0)      1 allocs	BackTrace556DA9D7
++       1 (     1 -     0)	BackTrace556DA9D7	allocations
+
+	ntdll!RtlIsNonEmptyDirectoryReparsePointAllowed+7D10
+	bcrypt!BCryptOpenAlgorithmProvider+E99
+	bcrypt!BCryptGenRandom+2B6
+	bcrypt!BCryptGenRandom+1B0
+	udp_batch!ikp::sendMessage+6F (D:\a\ikp-projekat\ikp-projekat\sender\Transfer.cpp, 58)
+	udp_batch!`anonymous namespace'::runBatch+4D0 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 161)
+	udp_batch!main+C4 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 215)
+	udp_batch!invoke_main+39 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 79)
+	udp_batch!__scrt_common_main_seh+132 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 288)
+	udp_batch!__scrt_common_main+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 331)
+	udp_batch!mainCRTStartup+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_main.cpp, 17)
+	KERNEL32!BaseThreadInitThunk+10
+	ntdll!RtlUserThreadStart+2B
+
++     180 (   180 -     0)      1 allocs	BackTrace556DA7D7
++       1 (     1 -     0)	BackTrace556DA7D7	allocations
+
+	ntdll!RtlIsNonEmptyDirectoryReparsePointAllowed+7D10
+	bcrypt!BCryptGetProperty+D90
+	bcrypt!BCryptResolveProviders+1C1
+	bcrypt!BCryptOpenAlgorithmProvider+210
+	bcrypt!BCryptGenRandom+2B6
+	bcrypt!BCryptGenRandom+1B0
+	udp_batch!ikp::sendMessage+6F (D:\a\ikp-projekat\ikp-projekat\sender\Transfer.cpp, 58)
+	udp_batch!`anonymous namespace'::runBatch+4D0 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 161)
+	udp_batch!main+C4 (D:\a\ikp-projekat\ikp-projekat\tests\UdpBatch.cpp, 215)
+	udp_batch!invoke_main+39 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 79)
+	udp_batch!__scrt_common_main_seh+132 (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 288)
+	udp_batch!__scrt_common_main+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl, 331)
+	udp_batch!mainCRTStartup+E (D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_main.cpp, 17)
+	KERNEL32!BaseThreadInitThunk+10
+	ntdll!RtlUserThreadStart+2B
+
+
+Total increase ==    6e8 requested +     c8 overhead =    7b0

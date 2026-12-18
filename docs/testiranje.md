@@ -114,6 +114,48 @@ snimke memorije.
 
 ## 4. Clumsy na testnom UDP portu
 
+### Automatska proba na Windowsu
+
+[ClumsyProbe.py](../tests/windows/ClumsyProbe.py) koristi Python 3.9+
+i već izgrađene Debug programe. [GitHub Actions](../.github/workflows/clumsy.yml)
+raspakuje Clumsy 0.3 x64 u `build/clumsy/` posle provere SHA-256.
+Na lokalnom računaru koristi isto izdanje i strukturu direktorijuma,
+pokreni administratorski terminal i oslobodi UDP port 19000. Skripta
+sama pokreće i zaustavlja svoj primerak Clumsyja. Ne pokreći istovremeno
+ručni filter ili drugu probu na tom portu.
+
+```powershell
+python tests/windows/ClumsyProbe.py baseline
+python tests/windows/ClumsyProbe.py effects
+python tests/windows/ClumsyProbe.py file
+foreach ($rate in 5,20) {
+    foreach ($trial in 1..3) {
+        python tests/windows/ClumsyProbe.py "$rate-$trial"
+    }
+}
+```
+
+Pre merenja odvojena kontrola šalje 400 numerisanih UDP datagrama kroz
+isti filter. Očekivana promena mora se videti u kontroli. Njen broj
+odbačenih paketa odnosi se samo na kontrolni niz. Režim `baseline`
+pokreće tri prenosa bez filtera. Režim `effects` odvojeno proverava
+duplikate, redosled i gubitak ACK-a za poruke sa jednim segmentom.
+Režim `file` pokreće dva procesa pri 20% gubitka DATA i upoređuje
+primljeni fajl sa originalom ako je isporučen.
+
+Komande iznad koriste rok iz lokalne izgradnje, podrazumevano 250 ms.
+Radni tok za Clumsy na grani `izvestaj-posiljalac` pri promeni skripte
+ili samog toka postavlja 50 ms samo u privremenoj kopiji za merenje.
+Pri ručnom pokretanju toka može se izabrati 250 ili 50 ms.
+[Rezultati i logovi](rezultati/clumsy/README.md) razdvojeni su po roku.
+
+Logovi se dopisuju u `build/clumsy-results/results.jsonl`. Sačuvaj
+datoteku posle svake serije. Za ocenu prenosa gledaj i izlazni kod
+pošiljaoca ili polje `failed` u ispisu programa. Očekivani neuspeh
+prenosa pri gubitku može dati uspešno završenu proveru.
+
+### Ručno podešavanje
+
 1. Preuzmi Windows x64 izdanje, raspakuj ga i pokreni s administratorskim
    pravima. Običan build i `udp_batch.exe` pokreću se iz već otvorenog
    terminala. [Zvanični Clumsy priručnik](https://jagt.github.io/clumsy/manual)
@@ -142,18 +184,43 @@ $LASTEXITCODE
 6. Završi svaki scenario klikom na **Stop**. Zabeleži ponavljanja,
    isporuke, greške i izlazne kodove, uključujući neuspjele prenose.
 
+### Provera izlaznog fajla pri 20% gubitka
+
+U [lokalnoj probi preko UDP posrednika](rezultati/README.md#kontrolisani-gubitak-data-datagrama)
+prenos 10 MiB dostigao je rok od 120 s. Za ponavljanje u Clumsyju
+koristi dva procesa. Alat `udp_batch` iz odeljka 5 proverava bajtove u
+memoriji, pa se broj sačuvanih fajlova proverava zasebno.
+
+1. Pripremi ulazni fajl kao u odeljku 2. U terminalu A pokreni
+   `receiver.exe` sa novim praznim izlaznim direktorijumom, prozorom 8
+   i portom 9000. Zadrži promenljivu `$out` iz tog odeljka.
+2. U Clumsyju izaberi samo **Drop 20%** uz filter
+   `outbound and loopback and udp and udp.DstPort == 9000`.
+   U terminalu B pokreni samo slanje fajla iz odeljka 2, bez teksta.
+   Sačuvaj ispis i odmah zabeleži `$LASTEXITCODE`.
+3. Posle završetka pošiljaoca zaustavi Clumsy i zatvori primaoca sa
+   **Ctrl+C**. U terminalu A zabeleži `$LASTEXITCODE` i broj fajlova
+   u `$out`. Ako postoji jedan fajl, uporedi njegov SHA-256 sa ulazom.
+4. U izveštaju odvojeno navedi ishod pošiljaoca i isporuku. Za uspeh
+   očekuj kod 0 i tačno jedan identičan fajl. Ako istekne rok, sačuvaj
+   poruku o grešci i stvarni broj fajlova. Sam izlazni kod pošiljaoca
+   ne dokazuje koliko je poruka primalac predao aplikaciji.
+
 ## 5. Dva stres testa i merenje resursa
 
 Konačne scenarije dogovorite sa asistentima. Za početak koristite kombinacije iz tabele.
-U [nacrtu izveštaja](IKP25-izvestaj-nacrt.docx) su rezultati simulacije
-i zasebna tabela za merenja preko UDP-a na Windowsu.
+U [nacrtu izveštaja](IKP25-izvestaj-nacrt.docx) su opis obe strane,
+simulacije i lokalna merenja na Windowsu. Pri dopuni razdvojite podatke dobijene
+preko lokalnog UDP posrednika, pomoću Clumsyja i na LAN-u.
 
 | Test | Menjati | Držati isto |
 | --- | --- | --- |
 | Prenos tereta veličine 10 MiB | Drop 0%, 5% i 20% na DATA | 10.485.760 B, prozor 8, isti računar i filter |
 | Veličina prozora | 1, 2, 4, 8, 16, 32, 64 | Isti teret i mrežni uslovi, izabrani unapred |
 
-Za prvi test ručno namesti Clumsy. Za 0% pritisni **Stop**.
+Za prvi test ručno namesti Clumsy. Za 0% pritisni **Stop**. Ako si
+prethodno testirao izlazni fajl na portu 9000, vrati DATA filter na
+`outbound and loopback and udp and udp.DstPort == 19000` za `udp_batch`.
 Svaku kombinaciju ponovi bar tri puta, npr. `--count 3` daje tri
 prenosa u seriji i zbirnu propusnost. Za medijanu pojedinačnih prenosa
 koristi `--count 1` i pokreni tri odvojene serije.
@@ -168,20 +235,28 @@ git rev-parse HEAD | Set-Content (Join-Path $dir.FullName 'commit.txt')
 foreach ($w in $windows) {
     foreach ($trial in 1..3) {
         $log = Join-Path $dir.FullName "w$w-proba$trial.txt"
+        "drop_pct=$drop port=19000 window=$w trial=$trial" | Out-File "$log.meta"
         .\build\windows\Debug\udp_batch.exe --port 19000 --count 1 --bytes 10485760 --window $w 2>&1 |
             Tee-Object -FilePath $log
         $code = $LASTEXITCODE
-        "exit_code=$code" | Out-File -FilePath $log -Append
+        "exit_code=$code" | Out-File -FilePath "$log.meta" -Append
         if ($code -eq 130) { throw "Prekid serije" }
     }
 }
 ```
 
-Za svaki rezultat zapiši verziju koda (SHA commita), okruženje, prozor,
-filter i podešeni gubitak, propusnost, korisne bajtove, ponovna slanja i
-neuspjele prenose. Poredi medijane pod istim uslovima. Sačuvaj i
-neuspjele probe. Brz prozor s više izgubljenih prenosa treba ocijeniti
-zajedno s njegovom uspješnošću.
+Uz logove i izlazne kodove sačuvaj okruženje, stvarno primenjeni filter
+i podešavanje Clumsyja. Za svaku kombinaciju upiši broj uspešnih prenosa
+od ukupno tri, medijanu `goodput_MiB_s` uspešnih proba i zbir
+`retransmissions` iz svih proba. Ako nijedna nije uspela, napiši
+„0/3” i „nema uspešnih prenosa” umesto medijane. Za svaku neuspešnu
+probu zadrži `elapsed_s`, broj isporuka, izlazni kod i grešku ako je ima.
+Sam kod 1 ne otkriva da li je istekao rok. Za tu proveru koristi i
+ispis `sender.exe` iz probe sa odvojenim procesima.
+
+Osnovne probe koriste rok za ACK od 250 ms. Poređenje na LAN-u
+vodi odvojeno od osnovne serije
+i zabeleži konfiguraciju korišćenu za izgradnju oba programa.
 
 1. Otvori `perfmon.exe` i pripremi **Data Collector Set** ili dodaj
    brojače u **Performance Monitor**. Uzorkuj, na primjer, svake sekunde.
@@ -199,6 +274,40 @@ zajedno s njegovom uspješnošću.
    Pri kratkim prenosima ponovi istu seriju duže da dobiješ više uzoraka.
 
 ## 6. Memorija, handle-ovi i završetak
+
+### Automatske serije na Windowsu
+
+Posle izgradnje iz odeljka 1, za Windows sa engleskim nazivima brojača
+pokreni sledeću komandu u PowerShell-u. Pre pokretanja zatvori ostale
+instance programa `udp_batch.exe` da brojači prate pravi PID.
+
+```powershell
+.\tests\windows\Measure-Receiver.ps1
+```
+
+Skripta pokreće tri zasebna procesa, svaki sa 10.000 poruka po 64 B.
+U `build/receiver-<vreme>/trial-<broj>/` upisuje izlaz programa,
+greške i CSV sa brojačima. Za poređenje koristi isti PID pre i posle
+serije. Uzorkovanje u sredini serije je približno jer skripta vreme
+meri od pokretanja procesa. Brojač promena konteksta obuhvata ceo sistem.
+Broj otvorenih handle-ova poredi dok primalac i soket još rade u obe pauze.
+
+Ako su `gflags.exe` i `umdh.exe` dostupni u putanji, u administratorskom
+PowerShell-u možeš automatizovati i poređenje hipa. Ako je praćenje već
+bilo uključeno, pokreni samo skriptu sa `-Heap` i zadrži prethodno stanje.
+
+```powershell
+gflags.exe /i udp_batch.exe +ust
+if ($LASTEXITCODE) { throw "Praćenje nije uključeno" }
+try { .\tests\windows\Measure-Receiver.ps1 -Heap }
+finally { gflags.exe /i udp_batch.exe -ust }
+```
+
+Za svaki PID nastaju `before.txt`, `after.txt` i `diff.txt`. Uporedi
+iste stekove alokacija kroz sve tri serije. Rezultate serija sa uključenim
+praćenjem hipa vodi odvojeno od merenja propusnosti.
+
+### Ručno poređenje snimaka
 
 Za UMDH koristi **Debugging Tools for Windows** iz Windows SDK-a.
 Pokreni sledeće komande kao administrator iz terminala u kojem su
@@ -219,17 +328,25 @@ Ako promašiš pauzu, ponovi seriju sa dužom pauzom.
 
 ```powershell
 $env:_NT_SYMBOL_PATH = (Resolve-Path .\build\windows\Debug).Path
-$batchPid = 1234 # zamijeni ispisanim PID-om
-umdh "-p:$batchPid" "-f:build\logovi\heap-before.txt"
+$batchPid = 1234 # zameni ispisanim PID-om
+$run = New-Item -ItemType Directory -Force -Path ("build/logovi/umdh-$batchPid-" + (Get-Date -Format yyyyMMdd-HHmmss-fff))
+$before = Join-Path $run.FullName 'heap-before.txt'
+$after = Join-Path $run.FullName 'heap-after.txt'
+umdh "-p:$batchPid" "-f:$before"
+if ($LASTEXITCODE -ne 0) { throw "Prvi UMDH snimak nije uspeo" }
 # Sačekaj poruku snapshot=after u prvom terminalu.
-umdh "-p:$batchPid" "-f:build\logovi\heap-after.txt"
-umdh build\logovi\heap-before.txt build\logovi\heap-after.txt |
-  Out-File -Encoding utf8 build\logovi\heap-diff.txt
+umdh "-p:$batchPid" "-f:$after"
+if ($LASTEXITCODE -ne 0) { throw "Drugi UMDH snimak nije uspeo" }
+umdh $before $after | Out-File -Encoding utf8 (Join-Path $run.FullName 'heap-diff.txt')
+if ($LASTEXITCODE -ne 0) { throw "UMDH poređenje nije uspelo" }
 ```
 
 Sačuvaj razliku, zabeleži alokacije koje rastu i ponovi snimanje da
 razlikuješ jednokratnu inicijalizaciju od rasta pri svakom prenosu.
-U PerfMon-u uporedi broj handle-ova i niti prije i poslije serije.
+U PerfMon-u za isti PID sačuvaj broj handle-ova i niti pre prenosa,
+tokom prenosa i u drugoj pauzi. UMDH poredi alokacije memorije.
+Rast broja handle-ova sa 83 na 87 iz ranijeg PowerShell uzorkovanja
+treba proveriti odvojeno u PerfMon-u.
 Po isteku druge pauze alat zatvara primaoca i soket, pa ispisuje
 rezultat. Kad su svi snimci gotovi, ukloni privremeno praćenje.
 
@@ -246,6 +363,10 @@ benchmarka koristi **Ctrl+C** u njegovom terminalu.
 
 ## Završna predaja
 
+- Iz `build/logovi/` prenesi u `docs/rezultati/` pregledane logove
+  i sažetke merenja, uključujući neuspele probe. Ukloni privatne putanje
+  i podatke o računaru koji nisu potrebni za ponavljanje merenja.
+  U izveštaju navedi relativne putanje do priloga.
 - Pripremiti PDF, DOCX ili PPT sa poglavljima **Uvod**, **Dizajn**
   (dijagram i obrazloženje), **Strukture podataka**, **Rezultati testiranja**,
   **Zaključak** i **Potencijalna unapređenja**.

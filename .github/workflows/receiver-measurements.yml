@@ -1,0 +1,51 @@
+name: Windows receiver measurements
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tests/windows/Measure-Receiver.ps1'
+      - '.github/workflows/receiver-measurements.yml'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset windows
+      - run: cmake --build --preset windows --target udp_batch
+      - name: Sample Windows performance counters
+        run: ./tests/windows/Measure-Receiver.ps1
+      - name: Compare heaps with Windows 10 SDK UMDH
+        shell: pwsh
+        run: |
+          # https://learn.microsoft.com/troubleshoot/windows/win32/umdh-windows-11-sdk-not-work-fine
+          $sdk = "$env:RUNNER_TEMP\sdk10"
+          New-Item -ItemType Directory $sdk | Out-Null
+          $setup = "$sdk\winsdksetup.exe"
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/?linkid=2120843' -OutFile $setup
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') {
+            throw 'Invalid SDK signature'
+          }
+          $layout = Start-Process $setup -ArgumentList "/quiet /norestart /layout `"$sdk\layout`" /features OptionId.WindowsDesktopDebuggers" -Wait -PassThru
+          if ($layout.ExitCode) { throw "SDK layout failed: $($layout.ExitCode)" }
+          $msi = Get-ChildItem "$sdk\layout" -Recurse -Filter '*debuggers*x64*.msi' | Select-Object -First 1
+          if (!$msi) { Get-ChildItem "$sdk\layout" -Recurse -Filter '*.msi'; throw 'No x64 debugger package' }
+          $extract = Start-Process msiexec.exe -ArgumentList "/a `"$($msi.FullName)`" /qn TARGETDIR=`"$sdk\tools`"" -Wait -PassThru
+          if ($extract.ExitCode) { throw "MSI extraction failed: $($extract.ExitCode)" }
+          $tools = (Get-ChildItem "$sdk\tools" -Recurse -Filter umdh.exe | Select-Object -First 1).DirectoryName
+          if (!$tools) { throw 'UMDH unavailable' }
+          (Get-Item "$tools\umdh.exe").VersionInfo.FileVersion
+          $env:PATH = "$tools;$env:PATH"
+          gflags.exe /i udp_batch.exe +ust
+          if ($LASTEXITCODE) { throw 'gflags +ust failed' }
+          try { ./tests/windows/Measure-Receiver.ps1 -Heap }
+          finally { gflags.exe /i udp_batch.exe -ust }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: receiver-measurements
+          path: build/receiver-*/
+          retention-days: 14

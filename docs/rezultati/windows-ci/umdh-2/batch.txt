@@ -1,0 +1,5 @@
+port=62733 requests=10000 bytes_per_request=64 window=8
+snapshot=before pid=3752 pause_seconds=10
+snapshot=after pid=3752 pause_seconds=10
+attempted=10000 acknowledged=10000 delivered=10000 successful=10000 failed=0 duplicates=0 invalid=0 receiver_error=0
+elapsed_s=1.061570 useful_bytes=640000 goodput_MiB_s=0.575 retransmissions=0

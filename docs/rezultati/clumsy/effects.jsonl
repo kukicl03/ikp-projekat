@@ -1,0 +1,9 @@
+{"rule": "outbound and loopback and udp and udp.DstPort == 19000", "effect": "duplicate", "percent": 10}
+{"control": {"drop": 0, "duplicate": 50, "ood": 0}, "effect": "duplicate", "ack": false}
+{"percent": 10, "code": 0, "stdout": "port=19000 requests=20 bytes_per_request=8192 window=8\nattempted=20 acknowledged=20 delivered=20 successful=20 failed=0 duplicates=0 invalid=0 receiver_error=0\nelapsed_s=0.027004 useful_bytes=163840 goodput_MiB_s=5.786 retransmissions=0\n", "stderr": ""}
+{"rule": "outbound and loopback and udp and udp.DstPort == 19000", "effect": "ood", "percent": 10}
+{"control": {"drop": 0, "duplicate": 0, "ood": 43}, "effect": "ood", "ack": false}
+{"percent": 10, "code": 0, "stdout": "port=19000 requests=20 bytes_per_request=8192 window=8\nattempted=20 acknowledged=20 delivered=20 successful=20 failed=0 duplicates=0 invalid=0 receiver_error=0\nelapsed_s=0.749379 useful_bytes=163840 goodput_MiB_s=0.209 retransmissions=3\n", "stderr": ""}
+{"rule": "outbound and loopback and udp and udp.SrcPort == 19000", "effect": "drop", "percent": 10}
+{"control": {"drop": 50, "duplicate": 0, "ood": 0}, "effect": "drop", "ack": true}
+{"percent": 10, "code": 0, "stdout": "port=19000 requests=100 bytes_per_request=64 window=8\nattempted=100 acknowledged=100 delivered=100 successful=100 failed=0 duplicates=0 invalid=0 receiver_error=0\nelapsed_s=2.983721 useful_bytes=6400 goodput_MiB_s=0.002 retransmissions=12\n", "stderr": ""}
