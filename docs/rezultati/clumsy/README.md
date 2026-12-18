@@ -47,3 +47,37 @@ grupe. To ograničava zaključke o različitim slučajnim obrascima gubitaka.
 U ranijoj [probi s UDP posrednikom](../README.md) pri 5% fajl je stigao
 za 102,316 s. Razlikuju se način uvođenja gubitaka, okruženje i način
 merenja vremena. Nijedna od ovih serija ne meri LAN.
+
+## Dodatna proba sa rokom od 50 ms
+
+[Pokretanje 50404005191](https://github.com/kukicl03/ikp-projekat/actions/runs/50404005191)
+koristilo je reviziju `f57cdb7`. Rok za ACK promenjen je samo u privremenoj
+kopiji izvornog koda tokom izgradnje na runneru. Provera je ponovljena sa
+istim filterima i veličinama poruka. U biblioteci je ostalo 250 ms.
+
+U [odvojenoj probi fajla](50ms/file.jsonl) sa gubitkom 20% pošiljalac je
+posle 79,609 s prijavio da je iscrpeo dozvoljeni broj pokušaja. Za isti
+ulaz i 250 ms istekao je ukupni rok od 120 s. U oba slučaja primalac je
+izašao sa kodom 0 i bez sačuvanog fajla. Razlog prekida potvrdio je
+`sender.exe`. Zbirni kod 1 iz programa `udp_batch.exe` sam po sebi ne
+razlikuje ta dva uzroka.
+
+[Izvorni podaci za 50 ms](50ms/serije.csv) sadrže po tri završene
+probe. [Prvi CI pokušaj za 5-1](https://github.com/kukicl03/ikp-projekat/actions/runs/50404005191/job/155513399939)
+prekinut je zbog vremenskog ograničenja posla bez izlaza programa.
+Za to mesto koristi se ponovljena proba. Neuspešni prenosi sa
+raspoloživim logom ostaju u tabeli, uključujući sva tri pri 20%.
+[Provere duplikata, promene redosleda i ACK-a](50ms/effects.jsonl)
+dale su po 20, 20 i 100 uspešnih isporuka, bez duplikata.
+
+| Podešeni gubitak DATA | Uspešno | Medijana (MiB/s) | Ponavljanja |
+| --- | ---: | ---: | ---: |
+| 0% | 3/3 | 17,319 | 0 |
+| 5% | 3/3 | 0,314 | 2.109 |
+| 20% | 0/3 | — | 8.535 |
+
+Kraći rok omogućio je isporuku pri 5% gubitka u ove tri probe.
+Pri 20% nijedna postavka nije dala kompletan prenos. Rezultate ne treba
+direktno preneti na LAN, gde kašnjenje potvrda može da poveća broj
+nepotrebnih ponavljanja. Čak se i propusnost bez gubitaka razlikovala
+između grupa virtuelnih računara.
