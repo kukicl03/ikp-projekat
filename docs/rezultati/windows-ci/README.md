@@ -29,3 +29,31 @@ Zaseban korak UMDH za PID 1928 u istom pokretanju nije uspeo da prikupi
 stekove alokacija. Zbog tog koraka čitav posao nosi oznaku neuspeha.
 Taj pokušaj izuzet je iz tabele. Prijavljeno upozorenje odgovara
 [poznatoj grešci UMDH iz Windows 11 SDK-a](https://learn.microsoft.com/en-us/troubleshoot/windows/win32/umdh-windows-11-sdk-not-work-fine).
+
+## UMDH poređenje posle 10.000 zahteva
+
+[Drugo pokretanje na Windows Serveru 2022](https://github.com/kukicl03/ikp-projekat/actions/runs/50393352422/job/155476828987)
+koristilo je Debugging Tools iz Windows 10 SDK-a (grana `cb49db1`, CI spoj `0289735`).
+Za svaku probu upoređeni su snimci istog PID-a tokom pauza od 10 s, dok su
+prijemna nit i soket radili. Svaka od tri dodatne serije imala je 10.000
+uspešnih zahteva po 64 B, bez duplikata ili neispravnih poruka.
+
+| PID | Snimci i logovi | Razlika traženih bajtova | Dodatni trošak (B) | Ukupna razlika (B) |
+| ---: | --- | ---: | ---: | ---: |
+| 5064 | [Serija 1](umdh-1/) | +1.768 | +184 | +1.952 |
+| 3752 | [Serija 2](umdh-2/) | +1.768 | +200 | +1.968 |
+| 7128 | [Serija 3](umdh-3/) | +1.780 | +236 | +2.016 |
+
+Kolone su decimalne vrednosti heksadecimalnih brojeva iz reda
+`Total increase` u svakom `diff.txt`. U sva tri poređenja pozitivne
+razlike imaju stekove koji uključuju `BCryptGenRandom`. Pošiljalac
+poziva tu funkciju u `sender/Transfer.cpp` pri izboru identifikatora
+prenosa. To ne utvrđuje uzrok promene broja handle-ova. Snimci su
+uzeti pre gašenja procesa. Za razdvajanje jednokratne inicijalizacije
+od trajnog rasta treba uporediti uzastopne serije u istom zagrejanom procesu.
+
+Svaki direktorijum sadrži snimke `before.txt` i `after.txt`, njihovu
+razliku, ispis procesa i CSV brojača. Naziv virtuelnog računara zamenjen
+je oznakom `windows-runner`, a završeci redova i završne praznine su
+ujednačeni. UMDH prati hip, dok privatna memorija obuhvata i druge
+alokacije. Razlike iz ovih proba ne treba sabirati sa prethodnom tabelom.
