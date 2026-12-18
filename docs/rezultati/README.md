@@ -88,8 +88,14 @@ za mrežnu proveru.
 logove i brojače. Ne kombinuju se sa prethodnim merenjima na lokalnom
 računaru jer su hardver i veličina tereta različiti.
 
+## Clumsy na Windows Serveru 2022
+
+[Rezultati Clumsy proba i izvorni logovi](clumsy/README.md) obuhvataju
+prenose 10 MiB, neuspele pokušaje, odvojene procese, dupliranje, promenu
+redosleda i izgubljene završne potvrde. Za tumačenje je bitno razlikovati
+zadat procenat u alatu od broja gubitaka u kontrolnom nizu.
+
 ## Provere pre predaje
 
 - Luka ponavlja merenje prozora na LAN-u i potvrđuje izbor prozora uz uspešnost i raspon propusnosti.
-- Matija ponavlja scenarije u Clumsyju i prilaže logove za 0%, 5% i 20% gubitka, duplikate, promenu redosleda i izgubljen završni ACK. Prilaže i rezultate urednog gašenja, kontekstne promene i poređenje UMDH snimaka.
 - Obojica potvrđuju konačne stres scenarije sa asistentima i unose ih u dokumentaciju za odbranu. [Postupak za testiranje](../testiranje.md)

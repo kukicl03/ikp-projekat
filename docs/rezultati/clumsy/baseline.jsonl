@@ -1,0 +1,4 @@
+{"control": {"drop": 0, "duplicate": 0, "ood": 0}, "effect": null, "ack": false}
+{"percent": 0, "code": 0, "stdout": "port=19000 requests=1 bytes_per_request=10485760 window=8\nattempted=1 acknowledged=1 delivered=1 successful=1 failed=0 duplicates=0 invalid=0 receiver_error=0\nelapsed_s=0.411273 useful_bytes=10485760 goodput_MiB_s=24.315 retransmissions=0\n", "stderr": ""}
+{"percent": 0, "code": 0, "stdout": "port=19000 requests=1 bytes_per_request=10485760 window=8\nattempted=1 acknowledged=1 delivered=1 successful=1 failed=0 duplicates=0 invalid=0 receiver_error=0\nelapsed_s=0.415624 useful_bytes=10485760 goodput_MiB_s=24.060 retransmissions=0\n", "stderr": ""}
+{"percent": 0, "code": 0, "stdout": "port=19000 requests=1 bytes_per_request=10485760 window=8\nattempted=1 acknowledged=1 delivered=1 successful=1 failed=0 duplicates=0 invalid=0 receiver_error=0\nelapsed_s=0.416677 useful_bytes=10485760 goodput_MiB_s=23.999 retransmissions=0\n", "stderr": ""}
