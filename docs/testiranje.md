@@ -234,6 +234,40 @@ i zabeleži konfiguraciju korišćenu za izgradnju oba programa.
 
 ## 6. Memorija, handle-ovi i završetak
 
+### Automatske serije na Windowsu
+
+Posle izgradnje iz odeljka 1, za Windows sa engleskim nazivima brojača
+pokreni sledeću komandu u PowerShell-u. Pre pokretanja zatvori ostale
+instance programa `udp_batch.exe` da brojači prate pravi PID.
+
+```powershell
+.\tests\windows\Measure-Receiver.ps1
+```
+
+Skripta pokreće tri zasebna procesa, svaki sa 10.000 poruka po 64 B.
+U `build/receiver-<vreme>/trial-<broj>/` upisuje izlaz programa,
+greške i CSV sa brojačima. Za poređenje koristi isti PID pre i posle
+serije. Uzorkovanje u sredini serije je približno jer skripta vreme
+meri od pokretanja procesa. Brojač promena konteksta obuhvata ceo sistem.
+Broj otvorenih handle-ova poredi dok primalac i soket još rade u obe pauze.
+
+Ako su `gflags.exe` i `umdh.exe` dostupni u putanji, u administratorskom
+PowerShell-u možeš automatizovati i poređenje hipa. Ako je praćenje već
+bilo uključeno, pokreni samo skriptu sa `-Heap` i zadrži prethodno stanje.
+
+```powershell
+gflags.exe /i udp_batch.exe +ust
+if ($LASTEXITCODE) { throw "Praćenje nije uključeno" }
+try { .\tests\windows\Measure-Receiver.ps1 -Heap }
+finally { gflags.exe /i udp_batch.exe -ust }
+```
+
+Za svaki PID nastaju `before.txt`, `after.txt` i `diff.txt`. Uporedi
+iste stekove alokacija kroz sve tri serije. Rezultate serija sa uključenim
+praćenjem hipa vodi odvojeno od merenja propusnosti.
+
+### Ručno poređenje snimaka
+
 Za UMDH koristi **Debugging Tools for Windows** iz Windows SDK-a.
 Pokreni sledeće komande kao administrator iz terminala u kojem su
 dostupni `gflags.exe` i `umdh.exe`. Postavi praćenje pre pokretanja
